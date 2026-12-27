@@ -131,6 +131,10 @@ def main() -> int:
         canonicals.add(expected_canonical)
         assert audit.meta.get("robots", [""])[0].startswith("index, follow"), f"Unexpected robots on {route}"
         assert audit.h1_count == 1, f"Expected one H1 on {route}, got {audit.h1_count}"
+        if route == "/":
+            assert audit.meta.get("google-site-verification") == ["FwgoslkSBMbkNewUtM7tPOcwkoz7EQWKFT5BbkfiUBA"], "Missing Google Search Console verification tag on homepage."
+        else:
+            assert not audit.meta.get("google-site-verification"), f"Unexpected verification tag outside homepage: {route}"
         assert "".join(audit.h1_text).strip(), f"Empty H1 on {route}"
         assert audit.jsonld, f"Missing JSON-LD on {route}"
         parsed_schema = [json.loads(block) for block in audit.jsonld]
