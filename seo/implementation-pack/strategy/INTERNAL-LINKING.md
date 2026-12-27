@@ -6,7 +6,8 @@
 - How It Works → `/how-it-works/`
 - Compatibility → `/compatibility/`
 - Recovery Evidence → `/recovery-evidence/`
-- About → `/about/`\n- AI Video Repair Guide → `/ai-video-repair/` (footer or resource navigation; not a primary tool CTA)
+- About → `/about/`
+- AI Video Repair Guide → `/ai-video-repair/` (footer or resource navigation; not a primary tool CTA)
 
 ## Link relationships
 
