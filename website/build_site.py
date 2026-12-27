@@ -23,55 +23,78 @@ NAV = [
 
 PAGES: dict[str, dict] = {
     "/": {
-        "title": "Free Online Video Repair for MP4 & MOV | Unspool",
-        "description": "Repair corrupted MP4 and MOV videos online for free. No account, credits or daily repair quotas. Your video stays in your browser while Unspool diagnoses and attempts supported recovery.",
+        "title": "Free Online Video Repair Tool for MP4 & MOV | Unspool",
+        "description": "Repair supported corrupted MP4 and MOV videos online for free. Diagnose the file, try a suitable recovery and check the result locally in your browser.",
         "h1": "Free online video repair for corrupted <em>MP4 &amp; MOV</em> files.",
-        "lead": "Diagnose unplayable or interrupted MP4 and MOV recordings, attempt a supported structural recovery, verify decoded frames with WebCodecs, and export the result — all inside your browser with no account, no credits, and no server uploads.",
+        "lead": "Use a real browser-based MP4 and MOV repair workspace to diagnose an unreadable or interrupted recording, attempt a supported structural recovery, review sampled verification and save a separate recovered copy.",
         "type": "home",
         "body": """
 <section class="section" aria-labelledby="how-heading">
   <div class="wrap">
     <h2 id="how-heading">Diagnose, recover, verify, export.</h2>
-    <p class="section-intro">Every step runs locally in your browser using WebAssembly, OPFS working storage, and a Dedicated Web Worker. Your original file is never overwritten.</p>
+    <p class="section-intro">Unspool is a browser-based MP4 and MOV file-recovery tool. It uses Rust compiled to WebAssembly, browser-local working storage and a Dedicated Web Worker to process the selected video without sending the video payload to a remote repair server.</p>
     <div class="grid-3">
-      <article class="card"><span class="card-num">01 · DIAGNOSE</span><h3>Inspect container structure</h3><p>Detects missing or damaged <code>moov</code> atoms, truncated fragments, and supported H.264/AAC or MOV tracks before attempting recovery.</p></article>
-      <article class="card"><span class="card-num">02 · RECOVER</span><h3>Rebuild what survived</h3><p>Uses safe <code>remux</code> or fragment trimming when index data is intact, or profile/reference-assisted <code>generic_scan</code> when <code>moov</code> is missing.</p></article>
-      <article class="card"><span class="card-num">03 · VERIFY &amp; EXPORT</span><h3>Check real decoded frames</h3><p>Independently demuxes the recovered file and decodes sampled frames through WebCodecs before enabling export.</p></article>
+      <article class="card"><span class="card-num">01 · DIAGNOSE</span><h3>Inspect the container</h3><p>Identify supported MP4/MOV structures and look for missing movie metadata, sample indexes that extend beyond the file, or incomplete fragmented MP4 data.</p></article>
+      <article class="card"><span class="card-num">02 · RECOVER</span><h3>Choose a compatible method</h3><p>Use a remux or fragment-trimming path when the surviving structure allows it, or profile/reference-assisted scanning for selected missing-index cases.</p></article>
+      <article class="card"><span class="card-num">03 · VERIFY &amp; EXPORT</span><h3>Check before saving</h3><p>Independently parse the output and attempt sampled video/audio decoding through WebCodecs. Export is kept separate from the source file.</p></article>
     </div>
   </div>
 </section>
 
-<section class="section" aria-labelledby="guides-heading">
+<section class="section" aria-labelledby="problems-heading">
   <div class="wrap">
-    <h2 id="guides-heading">Start with the problem you are seeing</h2>
-    <p class="section-intro">Different container failures require different recovery paths. Read the guide that matches your file before running a repair.</p>
+    <h2 id="problems-heading">What kind of video problem are you trying to fix?</h2>
+    <p class="section-intro">The file extension alone does not tell the whole story. Diagnosis matters because a missing movie index, a truncated media stream and an unsupported codec need different responses.</p>
     <div class="grid-2">
-      <a class="card card-link" href="/guides/moov-atom-not-found/"><span class="card-num">CONTAINER ERROR</span><h3>“Moov atom not found”</h3><p>Why the movie index goes missing and when recovery needs a compatible reference clip.</p></a>
-      <a class="card card-link" href="/guides/recording-interrupted/"><span class="card-num">INTERRUPTED CLIP</span><h3>Recording stopped unexpectedly</h3><p>What happens when a camera loses power or storage fills up mid-recording.</p></a>
-      <a class="card card-link" href="/guides/fragmented-mp4-repair/"><span class="card-num">FRAGMENTED MP4</span><h3>Incomplete fMP4 recording</h3><p>How Unspool trims incomplete trailing fragments while keeping playable preceding segments.</p></a>
-      <a class="card card-link" href="/guides/reference-video-for-repair/"><span class="card-num">REFERENCE MATCHING</span><h3>Choosing a reference video</h3><p>Match camera model, resolution, frame rate, codec, bit depth, HDR, and audio settings.</p></a>
+      <a class="card card-link" href="/guides/moov-atom-not-found/"><span class="card-num">MISSING INDEX</span><h3>“Moov atom not found”</h3><p>Understand why the movie metadata is needed and when a built-in profile or matching healthy reference may help.</p></a>
+      <a class="card card-link" href="/guides/recording-interrupted/"><span class="card-num">UNFINISHED RECORDING</span><h3>The camera stopped recording</h3><p>What to do after a battery failure, full memory card, app crash or interrupted file transfer.</p></a>
+      <a class="card card-link" href="/guides/fragmented-mp4-repair/"><span class="card-num">FRAGMENTED MP4</span><h3>The last fragment is incomplete</h3><p>How a fragmented MP4 stores media in segments and why recovery may discard an unfinished trailing fragment.</p></a>
+      <a class="card card-link" href="/guides/reference-video-for-repair/"><span class="card-num">REFERENCE CLIP</span><h3>A repair asks for a healthy reference</h3><p>How to choose a reference recorded with matching camera and encoding settings.</p></a>
     </div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="method-heading">
+  <div class="wrap">
+    <h2 id="method-heading">Which recovery methods are available?</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Detected situation</th><th>Possible Unspool path</th><th>What to expect</th></tr></thead>
+      <tbody>
+        <tr><td>Classic MP4/MOV is truncated but has usable movie metadata</td><td><code>remux</code></td><td>Can rebuild a playable container around complete samples that remain. Missing tail data is not recreated.</td></tr>
+        <tr><td>Fragmented MP4 ends partway through a fragment</td><td>Fragment trimming</td><td>May keep complete earlier fragments and omit the incomplete tail.</td></tr>
+        <tr><td>Movie index (<code>moov</code>) is missing</td><td><code>generic_scan</code></td><td>Selected files may be reconstructed with a matching built-in profile or a compatible healthy reference clip.</td></tr>
+      </tbody>
+    </table></div>
+    <p>These are supported recovery paths, not a promise that every MP4 or MOV is repairable. See the <a href="/compatibility/">tested compatibility matrix</a> and <a href="/recovery-evidence/">documented test evidence</a> for the specific sample types that have been exercised.</p>
   </div>
 </section>
 
 <section class="section" aria-labelledby="scope-heading">
   <div class="wrap">
-    <h2 id="scope-heading">Structural file recovery — not visual enhancement</h2>
+    <h2 id="scope-heading">File recovery is not video enhancement</h2>
     <div class="callout">
-      <p><strong>What Unspool does:</strong> repairs unreadable or damaged MP4, MOV, and fragmented MP4 container structures so surviving encoded video and audio can play again. Processing runs deterministically in WebAssembly — Unspool does <strong>not</strong> use AI upscaling, sharpening, denoising, frame interpolation, or footage generation.</p>
-      <p>See <a href="/compatibility/">tested compatibility</a>, <a href="/recovery-evidence/">documented recovery tests</a>, or our explanation of <a href="/ai-video-repair/">what “AI video repair” can and cannot fix</a>.</p>
+      <p><strong>Unspool repairs supported file-structure problems.</strong> It does not use an AI model and does not upscale, sharpen, denoise, deblur, interpolate frames or generate replacement footage. If a video already opens but looks blurry or noisy, this is not the right tool.</p>
+      <p>If you arrived searching for <a href="/ai-video-repair/">AI video repair</a>, read the explanation of visual restoration versus corrupted-file recovery before choosing a tool.</p>
     </div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="privacy-heading">
+  <div class="wrap">
+    <h2 id="privacy-heading">What happens to your video?</h2>
+    <p>The selected file is imported into browser-origin storage for processing. The repair workflow does not upload the video payload to a remote repair server. This does not mean the website downloads no assets: your browser still loads the page, application code and supporting files from the site. The original file is not overwritten, and the recovered result is exported as a separate file.</p>
+    <p>Browser storage quotas, available memory, hardware and codec support still apply. There is no service-imposed daily or monthly repair quota, but that is not the same as unlimited device capacity. Read <a href="/how-it-works/">how the repair pipeline works</a> and the <a href="/about/">project testing and editorial standards</a>.</p>
   </div>
 </section>
 
 <section class="section" aria-labelledby="ai-guides-heading">
   <div class="wrap">
-    <h2 id="ai-guides-heading">Looking for AI video repair?</h2>
-    <p class="section-intro">The term can mean visual enhancement or recovery of a corrupted recording. These guides explain the difference and help you choose the right tool for the problem.</p>
+    <h2 id="ai-guides-heading">Researching AI video repair?</h2>
+    <p class="section-intro">These guides answer related searches while being clear about the distinction between an AI visual enhancer and a structural file-recovery tool.</p>
     <div class="grid-3">
-      <a class="card card-link" href="/ai-video-repair/"><span class="card-num">UNDERSTAND THE TERM</span><h3>AI video repair explained</h3><p>Compare AI enhancement with structural MP4 and MOV file recovery.</p></a>
-      <a class="card card-link" href="/ai-corrupted-video-repair/"><span class="card-num">FIX A FILE ERROR</span><h3>AI corrupted video repair</h3><p>Learn what causes corrupted recordings and which recovery method may apply.</p></a>
-      <a class="card card-link" href="/free-ai-video-repair-online/"><span class="card-num">COMPARE FREE OPTIONS</span><h3>Free AI video repair online</h3><p>Check credits, export walls, upload handling and practical file limits.</p></a>
+      <a class="card card-link" href="/ai-video-repair/"><span class="card-num">TERMINOLOGY</span><h3>AI video repair explained</h3><p>What AI enhancement can change, and what it cannot do to a broken MP4/MOV container.</p></a>
+      <a class="card card-link" href="/ai-corrupted-video-repair/"><span class="card-num">FILE RECOVERY</span><h3>AI corrupted video repair</h3><p>Diagnose common corruption symptoms and match them to a possible recovery path.</p></a>
+      <a class="card card-link" href="/free-ai-video-repair-online/"><span class="card-num">FREE TOOL CHECKLIST</span><h3>Free AI video repair online</h3><p>Compare credits, export restrictions, upload handling and device limits.</p></a>
     </div>
   </div>
 </section>
@@ -80,115 +103,211 @@ PAGES: dict[str, dict] = {
   <div class="wrap wrap--narrow">
     <h2 id="faq-heading">Frequently asked questions</h2>
     <div class="faq-list">
-      <details><summary>Is Unspool really free with no daily limits?</summary><p>Yes. There is no account, credit system, subscription, or service-imposed daily/monthly repair quota. Practical limits depend only on your browser's memory, OPFS storage quota, and codec support.</p></details>
-      <details><summary>Are my videos uploaded to a server?</summary><p>No. Import, diagnosis, recovery, verification, and export execute locally in your browser using WebAssembly, OPFS, Dedicated Web Workers, and WebCodecs. Automated network audits confirmed zero external requests during local repair.</p></details>
-      <details><summary>Why do some repairs need a healthy reference video?</summary><p>When the <code>moov</code> atom is missing completely, the raw media payload may not describe every track header or timing parameter. A healthy clip from the same camera and recording mode helps reconstruct that container structure without replacing missing footage.</p></details>
-      <details><summary>Does Unspool guarantee every corrupted video can be repaired?</summary><p>No. If encoded media bytes were overwritten or lost, no container repair tool can recreate them. Unspool reports partial, inconclusive, and failed outcomes honestly and blocks invalid outputs from export.</p></details>
+      <details><summary>Is Unspool free to use?</summary><p>Yes. There is no account, subscription, credit system or service-imposed daily/monthly repair quota. Practical file size and processing still depend on browser storage, memory, hardware and codec support.</p></details>
+      <details><summary>Does Unspool upload my video?</summary><p>The selected video is processed locally in your browser and is not uploaded to a remote repair server. The website itself still loads its HTML, scripts, WebAssembly and other assets from the site.</p></details>
+      <details><summary>Can every corrupted video be repaired?</summary><p>No. Recovery depends on the container, codec, damage and media bytes that remain. If encoded data has been overwritten or never written, a container repair cannot recreate it.</p></details>
+      <details><summary>Why might a repair need a reference video?</summary><p>When the <code>moov</code> atom is missing, the file may lack track descriptions, codec configuration and timing tables. A healthy clip from the same camera and recording mode can supply compatible structural information.</p></details>
+      <details><summary>Does Unspool support all cameras and formats?</summary><p>No universal device claim is made. The compatibility page lists tested examples; the file's actual container, codec profile, audio tracks and browser decoder matter more than the device name or extension alone.</p></details>
     </div>
   </div>
 </section>
 """,
     },
+
     "/how-it-works/": {
-        "title": "How Online Video Repair Works | Unspool",
-        "description": "See how Unspool diagnoses MP4 and MOV damage, chooses a recovery method, checks the output and saves a separate recovered video in your browser.",
-        "h1": "How Unspool repairs and checks damaged videos",
-        "lead": "A look at the four-stage browser-local pipeline: chunked OPFS import, structural diagnosis, targeted recovery, and independent WebCodecs verification.",
+        "title": "How Online MP4 & MOV Video Repair Works | Unspool",
+        "description": "Follow Unspool's browser-local MP4/MOV repair process: OPFS import, container diagnosis, recovery strategy, sampled decoding and separate export.",
+        "h1": "How browser-based MP4 and MOV video repair works",
+        "lead": "Unspool follows a staged pipeline: import a working copy, inspect its container, select a supported recovery method, independently check the output and export a separate file.",
         "type": "article",
         "crumb": "How it works",
         "body": """
-<h2>1. Bounded-memory OPFS import</h2>
-<p>Rather than uploading gigabytes to a remote server or loading an entire recording into JavaScript RAM, Unspool streams your selected copy into the browser's Origin Private File System (OPFS) in bounded chunks. Your original file on disk is never modified.</p>
-<h2>2. Container diagnosis</h2>
-<p>The WebAssembly engine scans top-level MP4/MOV boxes (<code>ftyp</code>, <code>moov</code>, <code>mdat</code>, <code>moof</code>, <code>mfra</code>) and reports whether the file is healthy, truncated inside its index, truncated inside a fragment, or missing its <code>moov</code> atom altogether.</p>
-<h2>3. Recovery strategies</h2>
-<ul>
-  <li><strong><code>remux</code> (no reference required):</strong> Rebuilds the index for classic MP4/MOV files whose <code>moov</code> exists but lists samples past EOF, or cleanly trims fragmented MP4 files at the last complete fragment boundary.</li>
-  <li><strong><code>generic_scan</code> (profile or reference-assisted):</strong> Scans raw media payloads to reconstruct missing <code>moov</code> metadata using a matching built-in camera profile or a user-supplied healthy reference recording.</li>
-</ul>
-<h2>4. Independent WebCodecs verification</h2>
-<p>Unspool never trusts a repair result solely because bytes were written. It independently demuxes the output in TypeScript (<code>mp4_demux.ts</code>) and attempts to decode sampled video and audio frames through WebCodecs before enabling export. Sampled verification is not a full-stream decode, so results are labeled transparently.</p>
-<div class="cta-band"><div><h2>Ready to check a damaged file?</h2><p>Run diagnosis locally in your browser with no account or upload.</p></div><a class="btn" href="/#repair-workspace">Open Repair Workspace</a></div>
+<h2>1. Import a working copy into browser storage</h2>
+<p>When you select a file, Unspool imports it into the browser's Origin Private File System (OPFS) in bounded chunks. This gives the application a seekable working copy without requiring a remote video upload or reading the entire recording into one large JavaScript buffer. The original file on your computer is not overwritten.</p>
+<p>OPFS is private to the website origin and has its own browser-managed storage quota. It is not the same thing as a permanent cloud backup or your normal visible folders. Clearing the browser's site data can remove OPFS data, so keep the original recording and a separate backup until you have checked the exported result. See <a href="https://developer.mozilla.org/en-US/docs/Web/API/File_System_API/Origin_private_file_system">MDN's OPFS documentation</a> for the browser storage model.</p>
+
+<h2>2. Diagnose the container before attempting recovery</h2>
+<p>MP4 and MOV are container formats: they organise encoded audio and video samples alongside the metadata needed to interpret them. Unspool inspects the file's box/atom structure, including elements such as <code>ftyp</code>, <code>moov</code>, <code>mdat</code> and, for fragmented MP4, <code>moof</code>.</p>
+<p>The <code>moov</code> atom contains movie and track metadata, including timing and sample-location information. The <code>mdat</code> atom normally contains media sample bytes. A file can therefore contain a large amount of encoded video while still being unplayable if the index that describes it is missing or inconsistent. Apple documents the role of the <a href="https://developer.apple.com/documentation/quicktime-file-format/movie_atoms">QuickTime movie atom</a>; the Library of Congress also describes the <a href="https://www.loc.gov/preservation/digital/formats/fdd/fdd000079.shtml">ISO Base Media File Format</a>.</p>
+<p>Diagnosis distinguishes supported cases such as a missing movie index, index/sample references that extend past end-of-file, and incomplete trailing fragments. A generic player error alone is not enough to prove which condition is present.</p>
+
+<h2>3. Select a recovery strategy that matches the diagnosis</h2>
+<h3>Remux when existing metadata can still describe the surviving samples</h3>
+<p>For supported classic MP4/MOV truncation, <code>remux</code> rebuilds a valid container from samples that can still be located. It is not a way to restore data beyond the truncation point. The output may be shorter than the original recording was expected to be.</p>
+<h3>Trim an incomplete trailing fragment</h3>
+<p>Fragmented MP4 stores media in repeated movie-fragment and media-data structures. When the final fragment is incomplete, the supported path can retain complete preceding fragments and omit the unfinished tail. It cannot infer media bytes that were never fully written.</p>
+<h3>Reconstruct a missing index with a profile or reference</h3>
+<p>When <code>moov</code> is missing, <code>generic_scan</code> may reconstruct selected track information using a built-in camera profile or a healthy reference recording with matching settings. This is more demanding than a simple remux because the application must identify real media samples and recreate compatible track descriptions and timing.</p>
+<p>Read <a href="/guides/moov-atom-not-found/">the missing-moov guide</a> and <a href="/guides/reference-video-for-repair/">how to choose a reference recording</a> before attempting this recovery path.</p>
+
+<h2>4. Run recovery in a worker and keep the interface responsive</h2>
+<p>The browser application uses a Dedicated Web Worker for substantial processing so the main page does not have to perform all of the work on its UI thread. Worker scripts run in a separate execution context and communicate with the page by messages. This is a browser platform feature, not a claim that the work is performed on a remote server. See <a href="https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Using_web_workers">MDN's guide to Web Workers</a>.</p>
+<p>Unspool supports one active recovery job per tab. Browser storage quota, available memory, processor speed and decoder capabilities can affect the time and size of jobs. A browser tab closing or the device running out of resources can interrupt an attempt; keep an untouched copy of important source media.</p>
+
+<h2>5. Verify the output with separate checks</h2>
+<p>A successful write is not enough to prove that a recovered file will play. Unspool independently parses/demuxes the output and uses WebCodecs to attempt decoding sampled frames. WebCodecs provides browser interfaces for decoding audio and video, but the available codecs depend on the browser and device; see <a href="https://developer.mozilla.org/en-US/docs/Web/API/WebCodecs_API">MDN's WebCodecs overview</a>.</p>
+<p>Sampled verification is useful evidence that selected sections decode. It is not a full-stream decode and does not prove that every frame, timestamp or audio sample is intact. An HEVC profile might be structurally recovered but still be inconclusive in a browser that cannot decode it.</p>
+
+<h2>6. Export a separate recovered file and preserve the source</h2>
+<p>When the workflow enables export, save the recovered output as a separate file. Open it in a player that supports the recording's codec, check the beginning and end, seek to several points and listen for audio continuity. Keep the original until the recovered copy has been checked and backed up.</p>
+<div class="callout"><p><strong>What this process cannot do:</strong> it cannot reconstruct footage whose encoded bytes were never written or have been overwritten, guarantee recovery of every track, or turn an unsupported codec into a supported one.</p></div>
+
+<h2>Where to go next</h2>
+<p>Review the <a href="/compatibility/">tested format and codec matrix</a>, inspect the <a href="/recovery-evidence/">recovery test methodology and examples</a>, or start with the <a href="/#repair-workspace">real repair workspace</a>. For a recording that stopped early, see <a href="/guides/recording-interrupted/">interrupted recording recovery</a>.</p>
 """,
     },
+
     "/compatibility/": {
-        "title": "MP4 & MOV Video Repair Compatibility | Unspool",
-        "description": "See which MP4, MOV and fragmented MP4 recovery workflows Unspool has tested, including H.264, HEVC HDR, AAC, PCM and camera-origin examples.",
+        "title": "MP4 & MOV Video Repair Compatibility and Codecs | Unspool",
+        "description": "Check Unspool's tested MP4, MOV and fragmented MP4 recovery cases, codec examples, browser requirements and known compatibility limits.",
         "h1": "MP4, MOV and fragmented MP4 compatibility",
-        "lead": "Compatibility depends on container layout, codec profile, damage type, and browser decoder support — not file extension alone.",
+        "lead": "A filename extension does not determine whether a recording can be recovered. Compatibility depends on container layout, codec/profile, track metadata, damage type and the browser's decoder support.",
         "type": "article",
         "crumb": "Compatibility",
         "body": """
-<h2>Tested container &amp; codec matrix</h2>
+<h2>Tested container and codec examples</h2>
+<p>The matrix below records specific test cases. It is not a blanket promise that every file from the listed device, every setting or every codec profile is supported. A healthy MP4 can contain a codec that a particular browser cannot decode, and two files with the same extension can have very different internal structures.</p>
 <div class="table-wrap"><table>
-  <thead><tr><th>Format / Codec</th><th>Recovery Path</th><th>Reference Needed?</th><th>Evidence Status</th></tr></thead>
+  <thead><tr><th>Source / sample</th><th>Container and tracks</th><th>Recovery path exercised</th><th>Evidence and limitation</th></tr></thead>
   <tbody>
-    <tr><td>MP4 / MOV — H.264 + AAC (truncated)</td><td><code>remux</code></td><td>No</td><td>Tested &amp; verified (FFmpeg + WebCodecs)</td></tr>
-    <tr><td>MOV — H.264 + PCM S16LE (Canon EOS 6D)</td><td><code>remux</code> / <code>generic_scan</code></td><td>No for truncation; optional profile / ref for missing <code>moov</code></td><td>Tested (controlled corruption)</td></tr>
-    <tr><td>MP4 — H.264 + AAC + GPMF (GoPro HERO5/6)</td><td><code>generic_scan</code></td><td>Yes (self-reference tested; 5 streams preserved)</td><td>Tested (controlled corruption)</td></tr>
-    <tr><td>MOV — HEVC Main 10 HDR (iPhone 14)</td><td><code>generic_scan</code></td><td>Yes (browser verification may be inconclusive if decoder unavailable)</td><td>Tested (native FFmpeg verified)</td></tr>
-    <tr><td>Fragmented MP4 (<code>moof</code>/<code>mdat</code>, truncated)</td><td><code>remux</code> (fragment trim)</td><td>No</td><td>Tested (may leave 0.9–2.1 s trailing video without audio)</td></tr>
+    <tr><td>Canon EOS 6D, <code>mvi_9112.mov</code></td><td>MOV, H.264 video and PCM S16LE audio</td><td>Truncation remux; missing-<code>moov</code> profile reconstruction</td><td>Controlled-corruption cases completed; three tracks rebuilt in the missing-index case and FFmpeg decode returned <code>rc=0</code>.</td></tr>
+    <tr><td>GoPro HERO5 / HERO6, <code>hero5.mp4</code> and <code>hero6.mp4</code></td><td>MP4, H.264/AAC plus GPMF telemetry</td><td>Missing-<code>moov</code> <code>generic_scan</code></td><td>Five streams including GPMF were preserved in the documented self-reference tests. This is not independent-donor validation.</td></tr>
+    <tr><td>iPhone 14, <code>IMG_1860_2.MOV</code></td><td>MOV, HEVC Main 10 HDR</td><td>Missing-<code>moov</code> <code>generic_scan</code></td><td>Three tracks rebuilt and native FFmpeg decoding completed without reported errors. Browser decoding can still be inconclusive if the codec/profile is unavailable.</td></tr>
+    <tr><td>Public sample <code>fragmented.mp4</code></td><td>Fragmented MP4 with <code>moof</code>/<code>mdat</code></td><td>Truncated-tail fragment trim</td><td>Two fragments and eight sampled WebCodecs frames; FFmpeg <code>rc=0</code>. The recovered output had about 0.889 seconds of trailing video without matching audio.</td></tr>
+    <tr><td>YouTube-transcoded DJI Neo sample, <code>dji_neo.mp4</code></td><td>Transcoded fragmented MP4, not a camera-original file</td><td>Truncated-at-80% fragment trim</td><td>51 fragments and 12 sampled WebCodecs frames; FFmpeg <code>rc=0</code>. The output had about 2.068 seconds of trailing video without matching audio.</td></tr>
+    <tr><td>Public samples <code>60fps.mp4</code> and <code>moov-at-end.mp4</code></td><td>MP4 samples with different index placement</td><td>Missing-index self-reference tests</td><td>WebCodecs and FFmpeg checks passed for the documented fixtures; this does not establish support for all 60 fps or all index layouts.</td></tr>
   </tbody>
 </table></div>
-<h2>Browser &amp; hardware requirements</h2>
-<p>Unspool requires a modern browser supporting OPFS, WebAssembly, Dedicated Web Workers, and WebCodecs (Chromium-based desktop browsers recommended). <code>SharedArrayBuffer</code> cooperative cancellation requires cross-origin isolation headers, which Unspool serves automatically on <code>/</code> and <code>/repair/</code>.</p>
-<p>One active recovery job runs per browser tab. No arbitrary server upload cap applies, though your device's RAM and OPFS storage quota govern practical maximum file size.</p>
-<div class="cta-band"><div><h2>Check your specific file</h2><p>Diagnosis runs locally and tells you whether a supported method applies.</p></div><a class="btn" href="/#repair-workspace">Diagnose a Video</a></div>
+<p>For the methodology behind these results, see <a href="/recovery-evidence/">how the test cases are classified and validated</a>.</p>
+
+<h2>What “MP4 support” does and does not mean</h2>
+<p>MP4 and MOV describe container families, not one single video encoding. A container can hold different video and audio codecs, profiles, bit depths and track arrangements. For a recovery tool, it matters whether the container can be parsed and whether sample boundaries and track metadata can be reconstructed. For playback verification, it also matters whether the browser can decode the specific codec configuration.</p>
+<p>H.264/AVC with AAC is a common MP4 combination, but HEVC/H.265, HDR and less common audio formats have different browser and hardware support. WebCodecs exposes browser decoding interfaces, but implementations can support different subsets of codec profiles. MDN explains this variation in its <a href="https://developer.mozilla.org/en-US/docs/Web/API/WebCodecs_API">WebCodecs documentation</a> and <a href="https://developer.mozilla.org/en-US/docs/Web/API/WebCodecs_API/Codec_selection">codec selection guide</a>.</p>
+
+<h2>Browser requirements</h2>
+<ul>
+  <li><strong>OPFS:</strong> the browser must support the Origin Private File System used for working storage.</li>
+  <li><strong>WebAssembly:</strong> required to run the compiled recovery engine in the browser.</li>
+  <li><strong>Dedicated Web Workers:</strong> used to run processing away from the main UI thread.</li>
+  <li><strong>WebCodecs:</strong> used for sampled decode verification where the browser supports the codec configuration.</li>
+  <li><strong>Cross-origin isolation:</strong> the site serves COOP/COEP headers for the shared-memory cancellation path.</li>
+</ul>
+<p>Chromium-based desktop browsers are the recommended starting point for the current workflow. Browser version, operating system, hardware decoder and available storage can all influence the result. If the file is important, test on a desktop browser with adequate free storage and retain the original.</p>
+
+<h2>Known limitations and unsupported assumptions</h2>
+<ul>
+  <li>An MP4 or MOV extension does not guarantee that the internal container or codec is supported.</li>
+  <li>Sampled WebCodecs decoding is not equivalent to decoding the entire file.</li>
+  <li>Structural reconstruction cannot recreate overwritten or never-recorded media bytes.</li>
+  <li>Missing-<code>moov</code> reconstruction may require a compatible built-in profile or healthy reference video.</li>
+  <li>Trimming an incomplete fragmented MP4 can shorten the output or leave an audio/video endpoint difference.</li>
+  <li>Browser storage quotas and available memory are practical limits; there is no promise of unlimited file size.</li>
+</ul>
+
+<h2>How to check a file before committing to recovery</h2>
+<p>Keep an untouched copy, select the damaged copy in the workspace and read the diagnosis before starting a recovery. Check which method is offered, whether a reference clip is requested and what the verification result means. After export, play the file from beginning to end where practical, seek through it and check both audio and video.</p>
+<div class="cta-band"><div><h2>Check your MP4 or MOV file</h2><p>Diagnosis runs in your browser and reports whether a supported path is available.</p></div><a class="btn" href="/#repair-workspace">Open the repair workspace</a></div>
+
+<h2>Related technical guides</h2>
+<p>Learn <a href="/guides/moov-atom-not-found/">what a missing moov atom means</a>, <a href="/guides/fragmented-mp4-repair/">how fragmented MP4 trimming works</a>, and <a href="/guides/reference-video-for-repair/">how to choose a reference clip</a>.</p>
 """,
     },
+
     "/recovery-evidence/": {
-        "title": "Video Repair Test Results & Benchmarks | Unspool",
-        "description": "Explore Unspool's MP4, MOV and fragmented MP4 recovery tests, including Canon, GoPro, iPhone, large-file browser benchmarks and telemetry preservation.",
-        "h1": "Video repair tests and recovery benchmarks",
-        "lead": "Every claim on Unspool separates authentic camera-original recordings, publicly downloadable test fixtures, and synthetic benchmarks.",
+        "title": "Video Repair Test Results, Methodology & Benchmarks | Unspool",
+        "description": "Review Unspool's documented Canon, GoPro, iPhone and fragmented MP4 recovery tests, fixture types, validation methods and known limitations.",
+        "h1": "Video repair test results and recovery methodology",
+        "lead": "This page records what has actually been exercised: the type of source file, the corruption scenario, the recovery path and the checks applied to the output. Camera originals, public transcodes and synthetic benchmarks are kept separate.",
         "type": "article",
         "crumb": "Recovery evidence",
         "body": """
-<h2>Category A — Authentic camera-origin recordings (controlled corruption)</h2>
+<h2>How to read the evidence</h2>
+<p>A recovery result is meaningful only when the source and the test conditions are described. The examples below are grouped by provenance so a synthetic workload or public transcode is not mistaken for an authentic camera recording. “Completed” means the documented workflow finished; it does not mean every possible frame and audio sample has been proven intact.</p>
+<div class="callout"><p><strong>Evidence standard:</strong> preserve the source fixture, record the damage applied, identify the selected recovery method, inspect the output structure and run independent playback/decode checks where available. Report inconclusive or partial outcomes instead of converting them into a success percentage.</p></div>
+
+<h2>Category A — Camera-origin recordings with controlled corruption</h2>
 <div class="table-wrap"><table>
-  <thead><tr><th>Device &amp; Sample</th><th>Damage Scenario</th><th>Method &amp; Reference</th><th>Outcome</th></tr></thead>
+  <thead><tr><th>Original source</th><th>Controlled damage</th><th>Recovery method</th><th>Recorded check</th></tr></thead>
   <tbody>
-    <tr><td>Canon EOS 6D (<code>mvi_9112.mov</code>)</td><td>Mild &amp; moderate truncation</td><td><code>remux</code> (no reference)</td><td>Completed, 10 WebCodecs frames, FFmpeg decode <code>rc=0</code></td></tr>
-    <tr><td>Canon EOS 6D (<code>mvi_9112.mov</code>)</td><td>Missing <code>moov</code> atom</td><td><code>generic_scan</code> (built-in profile)</td><td>Completed, 3 tracks rebuilt, FFmpeg decode <code>rc=0</code></td></tr>
-    <tr><td>GoPro HERO5 / HERO6 (<code>hero5.mp4</code>, <code>hero6.mp4</code>)</td><td>Missing <code>moov</code> atom</td><td><code>generic_scan</code> (self-reference*)</td><td>Completed, 5 streams incl. GPMF telemetry preserved, FFmpeg video &amp; audio <code>rc=0</code></td></tr>
-    <tr><td>iPhone 14 HEVC Main 10 HDR (<code>IMG_1860_2.MOV</code>)</td><td>Missing <code>moov</code> atom</td><td><code>generic_scan</code> (self-reference*)</td><td>3 tracks rebuilt, native FFmpeg decode zero errors</td></tr>
+    <tr><td>Canon EOS 6D, <code>mvi_9112.mov</code></td><td>Mild and moderate truncation</td><td><code>remux</code>, no reference</td><td>Ten WebCodecs frames sampled; FFmpeg decode returned <code>rc=0</code>.</td></tr>
+    <tr><td>Canon EOS 6D, <code>mvi_9112.mov</code></td><td>Missing <code>moov</code> atom</td><td><code>generic_scan</code> with a built-in profile</td><td>Three tracks rebuilt; FFmpeg decode returned <code>rc=0</code>.</td></tr>
+    <tr><td>GoPro HERO5 and HERO6, <code>hero5.mp4</code> and <code>hero6.mp4</code></td><td>Missing <code>moov</code> atom</td><td><code>generic_scan</code> with self-reference</td><td>Five streams, including GPMF telemetry, preserved; FFmpeg video/audio decode returned <code>rc=0</code>.</td></tr>
+    <tr><td>iPhone 14, <code>IMG_1860_2.MOV</code>, HEVC Main 10 HDR</td><td>Missing <code>moov</code> atom</td><td><code>generic_scan</code> with self-reference</td><td>Three tracks rebuilt; native FFmpeg decode reported zero errors.</td></tr>
   </tbody>
 </table></div>
-<p><small>*Self-reference tests demonstrate structural reconstruction when exact matching parameters are supplied; they are not independent-donor validation.</small></p>
-<h2>Category B — Publicly downloadable test fixtures</h2>
+<p><strong>Important qualification:</strong> self-reference means the same recording supplied the matching structural parameters. It demonstrates a reconstruction path under known settings; it is not an independent-donor test in which a separate healthy recording proves matching behavior.</p>
+
+<h2>Category B — Publicly downloadable fixtures</h2>
 <ul>
-  <li><strong>SampleFiles <code>fragmented.mp4</code> (2.82 MB):</strong> Truncated final <code>mdat</code> recovered via fragment trim (2 fragments, 8 WebCodecs frames, FFmpeg <code>rc=0</code>; 0.889 s trailing video without audio).</li>
-  <li><strong>YouTube-transcoded <code>dji_neo.mp4</code> (46.08 MB, <em>not</em> camera-original):</strong> Truncated at 80% recovered via fragment trim (51 fragments, 12 WebCodecs frames, FFmpeg <code>rc=0</code>; 2.068 s trailing video without audio).</li>
-  <li><strong>SampleFiles <code>60fps.mp4</code> &amp; <code>moov-at-end.mp4</code>:</strong> Missing <code>moov</code> self-reference recovery passed WebCodecs &amp; FFmpeg checks.</li>
+  <li><strong>SampleFiles <code>fragmented.mp4</code> (2.82 MB):</strong> the final media data was truncated. Fragment trim retained two complete fragments; eight WebCodecs frames were sampled and FFmpeg returned <code>rc=0</code>. The recovered output contained about 0.889 seconds of trailing video without matching audio.</li>
+  <li><strong>DJI Neo-labelled <code>dji_neo.mp4</code> (46.08 MB):</strong> this was a YouTube-transcoded file, not a camera-original sample. A truncation at 80% was recovered by fragment trim; 51 fragments and 12 WebCodecs frames were reported, with FFmpeg <code>rc=0</code>. The output contained about 2.068 seconds of trailing video without matching audio.</li>
+  <li><strong>SampleFiles <code>60fps.mp4</code> and <code>moov-at-end.mp4</code>:</strong> missing-index self-reference tests passed WebCodecs and FFmpeg checks for these specific fixtures.</li>
 </ul>
-<h2>Category C — Synthetic browser benchmarks</h2>
+
+<h2>Category C — Synthetic browser workload tests</h2>
 <ul>
-  <li><strong>Largest demonstrated synthetic input:</strong> 320.4 MB end-to-end (import → diagnosis → recovery → verification → export) in Chromium on macOS. 500 MiB and 1 GiB benchmarks have not yet been run.</li>
-  <li><strong>Repeated-workload reliability:</strong> 5 consecutive 100 MiB remux jobs and 3 consecutive generic-scan jobs completed without OPFS storage accumulation.</li>
+  <li><strong>Largest demonstrated synthetic input:</strong> 320.4 MB completed the end-to-end sequence in Chromium on macOS: import, diagnosis, recovery, verification and export.</li>
+  <li><strong>Repeated remux workload:</strong> five consecutive 100 MiB jobs completed without observed OPFS storage accumulation.</li>
+  <li><strong>Repeated scan workload:</strong> three consecutive <code>generic_scan</code> jobs completed without observed OPFS storage accumulation.</li>
 </ul>
-<div class="callout"><p><strong>Privacy verification:</strong> Automated Chromium network audits confirmed <code>external=0</code> requests during local repair and export.</p></div>
+<p>These figures describe the workloads that were run. They are not a file-size guarantee, a maximum supported size, a benchmark against other products or a prediction for every device.</p>
+
+<h2>What verification means in these reports</h2>
+<p>The application independently parses/demuxes the output and attempts sampled decoding with WebCodecs. Some reports also include FFmpeg decode results. A zero return code from FFmpeg is useful evidence for that exact file and invocation; sampled browser decoding confirms only the frames that were sampled. Neither statement should be read as a mathematical guarantee that every byte, track, edit list or playback environment is perfect.</p>
+<p>Verification can also be inconclusive when the browser lacks a decoder for a codec profile such as some HEVC Main 10 HDR configurations. In that case, native decoding evidence and browser decode capability must be kept separate. See the <a href="/compatibility/">compatibility matrix</a> for the tested combinations.</p>
+
+<h2>Privacy and network testing</h2>
+<p>Automated browser network audits recorded zero external requests during the tested local repair/export workflow. The page and application assets are still delivered by the website, but the selected video payload is processed in browser storage rather than sent to a remote repair server. The audit describes the tested build and workflow; it should be repeated after material changes to network-facing code.</p>
+
+<h2>What these tests do not establish</h2>
+<ul>
+  <li>They do not prove support for every camera model, firmware, recording mode, codec or browser.</li>
+  <li>They do not prove recovery when media bytes have been overwritten or were never saved.</li>
+  <li>They do not turn a self-reference test into independent reference-donor validation.</li>
+  <li>They do not establish a universal success rate, a speed ranking or a guaranteed maximum input size.</li>
+  <li>They do not replace playback checks on the target device or a separate backup of important footage.</li>
+</ul>
+<p>Unspool's engineering and content notes are maintained in the <a href="https://github.com/shaunaukb29/sgtqs_qqe">public source repository</a>. You can also read <a href="/how-it-works/">the recovery pipeline</a> and <a href="/guides/fragmented-mp4-repair/">the fragmented MP4 method guide</a>.</p>
 """,
     },
+
     "/about/": {
-        "title": "About Unspool | Free Browser-Based Video Repair",
-        "description": "Learn how Unspool is built, how its MP4 and MOV recovery tests are run, and how the project checks video repair results.",
-        "h1": "About Unspool",
-        "lead": "Unspool is an independent, free browser-based MP4 and MOV repair project built around transparent engineering and verifiable test results.",
+        "title": "About Unspool: Project, Testing & Video Repair Standards",
+        "description": "Meet the Unspool project: a free browser-based MP4/MOV recovery tool with public source code, documented test cases and clear repair limitations.",
+        "h1": "About the Unspool video repair project",
+        "lead": "Unspool is an independent browser-based project focused on recovering supported structural damage in MP4 and MOV recordings. This page explains who publishes the site, how the tool is built and how its claims are checked.",
         "type": "article",
-        "crumb": "About",
+        "crumb": "About Unspool",
         "body": """
-<h2>Why browser-local matters</h2>
-<p>Personal, dashcam, drone, and client recordings are sensitive and often large. Processing them directly inside the user's browser via WebAssembly and OPFS removes the need for server upload queues, cloud storage retention, accounts, or paywalls.</p>
-<h2>Editorial &amp; testing standards</h2>
+<h2>Who publishes Unspool?</h2>
+<p>Unspool is published by the <strong>Unspool project</strong>. It is an independent software project centred on a real browser-based video-repair application, not a directory of repair providers or a marketplace for paid recovery services. We use the project name as the publisher attribution rather than inventing individual author credentials or a professional recovery-lab identity.</p>
+<p>The public <a href="https://github.com/shaunaukb29/sgtqs_qqe">Unspool source repository</a> contains the website, application integration, tests and engineering notes. The repository provides a way to inspect the implementation and report a reproducible issue or correction.</p>
+
+<h2>What problem is the product designed to solve?</h2>
+<p>Unspool focuses on supported MP4, MOV and fragmented MP4 file-structure problems: incomplete recording metadata, selected truncation cases and some missing-index reconstruction workflows. It does not enhance visual quality. It does not use an AI model, sharpen or denoise footage, upscale resolution, generate missing scenes or guarantee that every corrupted recording can be recovered.</p>
+<p>The distinction matters. Rebuilding an MP4 container may make surviving encoded samples readable, but it cannot restore picture or sound data that was never written or has been overwritten. When a missing movie index needs to be reconstructed, a matching built-in camera profile or a healthy reference clip may be required.</p>
+
+<h2>How the project tests recovery claims</h2>
+<p>Test evidence is separated into camera-origin recordings with controlled corruption, publicly downloadable fixtures and synthetic browser workloads. Each category is labelled so a transcoded sample is not presented as a camera original and a synthetic large-file benchmark is not presented as a camera compatibility result.</p>
+<p>For a documented case, the project records the source/fixture, damage scenario, recovery path, reference condition and available output checks. These checks can include independent container parsing, sampled WebCodecs decoding and FFmpeg decode results. The evidence page also records limitations, including self-reference tests and audio/video endpoint differences.</p>
+<p>Read the <a href="/recovery-evidence/">recovery evidence and methodology</a>, the <a href="/compatibility/">tested compatibility matrix</a> and <a href="/how-it-works/">the step-by-step repair process</a>.</p>
+
+<h2>How videos are handled</h2>
+<p>The selected file is processed in browser-origin storage using the local application workflow. The repair payload is not sent to a remote server for processing in the tested workflow. The browser still downloads the website, repair application and supporting assets. OPFS is browser-managed storage, not a permanent archive; clearing site data can remove it. Users should keep the source recording and create their own backup before attempting recovery.</p>
+
+<h2>Editorial standards and corrections</h2>
 <ul>
-  <li>No fabricated recovery percentages, ratings, or testimonials.</li>
-  <li>Authentic camera samples are strictly separated from transcoded or synthetic test files.</li>
-  <li>Every repair outcome is independently checked with WebCodecs sampled decoding before export is enabled.</li>
-  <li>Known limitations — such as trailing audio cutoff on truncated fragmented MP4s or reference requirements for missing <code>moov</code> files — are disclosed openly.</li>
+  <li>We do not publish invented recovery percentages, customer counts, testimonials, star ratings or certifications.</li>
+  <li>We separate successful, partial and inconclusive checks instead of treating every export as a complete recovery.</li>
+  <li>We describe sampled browser decoding as sampled verification, not full-file validation.</li>
+  <li>We update compatibility claims only when a specific test provides evidence for the relevant container, codec, damage and reference condition.</li>
+  <li>We do not add device-specific landing pages without device-specific evidence and useful instructions.</li>
 </ul>
-<p>Explore the <a href="/how-it-works/">recovery methodology</a>, <a href="/compatibility/">compatibility matrix</a>, and <a href="/recovery-evidence/">documented test evidence</a>.</p>
+<p>For a reproducible bug report or factual correction, use the <a href="https://github.com/shaunaukb29/sgtqs_qqe/issues">public project issue tracker</a>. Include the browser and operating system, a description of the file's origin and recording settings, the diagnosis shown by the app and the recovery outcome. Do not attach private or sensitive footage to a public issue.</p>
+<p class="callout"><strong>Content review:</strong> this page and the linked technical explanations were reviewed on 28 December 2026 against the current published application scope and test records.</p>
 """,
     },
+
     "/guides/moov-atom-not-found/": {
         "title": "How to Fix ‘Moov Atom Not Found’ in MP4 or MOV",
         "description": "Understand why an MP4 or MOV reports ‘moov atom not found’, what the moov atom stores, and when video recovery needs a matching reference clip.",
