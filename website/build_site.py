@@ -380,7 +380,7 @@ PAGES: dict[str, dict] = {
   <details><summary>Can AI repair a corrupted MP4 file?</summary><p>Some products advertise AI-assisted repair, but check whether they rebuild container metadata, recover streams or only enhance decoded frames. Those are different operations, and results depend on the data that remains.</p></details>
   <details><summary>Can a corrupted MOV be repaired without a reference file?</summary><p>Some supported truncation cases do not need a reference. Missing-index reconstruction may need a matching built-in profile or a healthy reference recorded with compatible settings.</p></details>
   <details><summary>What does “moov atom not found” mean?</summary><p>The player or parser cannot find the MP4/MOV movie metadata index it needs to locate and time the media tracks. Recovery may be possible if enough media data remains and compatible track information can be reconstructed.</p></details>
-  <details><summary>Does Unspool use an AI model?</summary><p>No. Its supported recovery methods use deterministic Rust/WebAssembly container parsing and reconstruction. It does not generate replacement frames or enhance image quality.</p></details>
+  <details><summary>Does Unspool use an AI model?</summary><p>No. Unspool does not use AI. Its supported recovery methods use deterministic Rust/WebAssembly container parsing and reconstruction. It does not generate replacement frames or enhance image quality.</p></details>
 </div>
 """,
     },
