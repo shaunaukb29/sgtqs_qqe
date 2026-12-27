@@ -7,7 +7,9 @@
 - Compatibility → `/compatibility/`
 - Recovery Evidence → `/recovery-evidence/`
 - About → `/about/`
-- AI Video Repair Guide → `/ai-video-repair/` (resource navigation)\n- AI Corrupted Video Repair → `/ai-corrupted-video-repair/` (resource navigation)\n- Free AI Video Repair Online → `/free-ai-video-repair-online/` (resource navigation)
+- AI Video Repair Guide → `/ai-video-repair/` (resource navigation)
+- AI Corrupted Video Repair → `/ai-corrupted-video-repair/` (resource navigation)
+- Free AI Video Repair Online → `/free-ai-video-repair-online/` (resource navigation)
 
 ## Link relationships
 
@@ -22,7 +24,9 @@
 | Interrupted recording guide | Moov guide, fragmented MP4 guide, reference guide, home/tool |
 | Reference guide | Compatibility, evidence, moov guide, home/tool |
 | Fragmented MP4 guide | How it works, compatibility, evidence, home/tool |
-| AI video repair guide | AI corrupted video repair guide, free online repair guide, home/tool |\n| AI corrupted video repair guide | Moov atom guide, reference guide, compatibility, home/tool |\n| Free AI video repair online guide | AI corrupted video repair guide, homepage/tool, privacy/local-processing explanation |
+| AI video repair guide | AI corrupted video repair guide, free online repair guide, home/tool |
+| AI corrupted video repair guide | Moov atom guide, reference guide, compatibility, home/tool |
+| Free AI video repair online guide | AI corrupted video repair guide, homepage/tool, privacy/local-processing explanation |
 
 ## Rules
 
