@@ -24,6 +24,13 @@ class IsolatedHandler(http.server.SimpleHTTPRequestHandler):
         self.send_header("Cross-Origin-Opener-Policy", "same-origin")
         self.send_header("Cross-Origin-Embedder-Policy", "require-corp")
         self.send_header("Cross-Origin-Resource-Policy", "same-origin")
+        self.send_header("X-Frame-Options", "SAMEORIGIN")
+        self.send_header(
+            "Content-Security-Policy",
+            "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; "
+            "img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'wasm-unsafe-eval'; "
+            "worker-src 'self' blob:; connect-src 'self'; font-src 'self'; frame-src 'self'",
+        )
         super().end_headers()
 
     def log_message(self, *_args):
@@ -36,7 +43,7 @@ def main() -> None:
     mimetypes.add_type("application/wasm", ".wasm")
 
     requests_seen: list[dict[str, str]] = []
-    with socketserver.TCPServer(("127.0.0.1", 0), functools.partial(IsolatedHandler)) as httpd:
+    with socketserver.ThreadingTCPServer(("127.0.0.1", 0), functools.partial(IsolatedHandler)) as httpd:
         port = httpd.server_address[1]
         base_url = f"http://127.0.0.1:{port}"
         threading.Thread(target=httpd.serve_forever, daemon=True).start()

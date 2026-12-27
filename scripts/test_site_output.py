@@ -142,7 +142,16 @@ def main() -> int:
             if parts.scheme or parts.netloc:
                 if parts.netloc and parts.netloc not in {"unspoolai.vercel.app"}:
                     continue
-            target_path = document_path(parts.path) if parts.path else source_path
+            if not parts.path:
+                target_path = source_path
+            elif parts.path.startswith("/"):
+                target_path = document_path(parts.path)
+            else:
+                target_path = (source_path.parent / parts.path).resolve()
+                if target_path.is_dir():
+                    target_path = target_path / "index.html"
+                elif not target_path.suffix:
+                    target_path = target_path / "index.html"
             assert target_path.is_file(), f"Broken {tag} link in {source_path.relative_to(DIST)}: {target}"
             if parts.fragment:
                 target_audit = parsed_by_path.get(target_path.resolve())

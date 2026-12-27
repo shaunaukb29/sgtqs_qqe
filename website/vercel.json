@@ -41,7 +41,7 @@
       ]
     },
     {
-      "source": "/repair/wasm/(.*)\\\\.wasm",
+      "source": "/repair/wasm/(.*)\\.wasm",
       "headers": [
         {
           "key": "Content-Type",

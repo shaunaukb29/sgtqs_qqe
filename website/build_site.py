@@ -304,10 +304,11 @@ PAGES: dict[str, dict] = {
 
 
 def header(active: str) -> str:
-    links = "".join(
-        f'<a href="{escape(h)}"{(" aria-current=\"page\"" if h == active else "")}>{escape(lbl)}</a>'
-        for h, lbl in NAV
-    )
+    def nav_link(h: str, label: str) -> str:
+        aria_current = ' aria-current="page"' if h == active else ""
+        return f'<a href="{escape(h)}"{aria_current}>{escape(label)}</a>'
+
+    links = "".join(nav_link(h, lbl) for h, lbl in NAV)
     return f"""<a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header"><div class="wrap header-inner">
   <a class="brand-link" href="/" aria-label="Unspool home"><img src="/assets/unspool-logo.svg" alt="Unspool"></a>
