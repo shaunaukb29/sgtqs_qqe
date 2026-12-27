@@ -267,6 +267,16 @@ PAGES: dict[str, dict] = {
   <li>They do not establish a universal success rate, a speed ranking or a guaranteed maximum input size.</li>
   <li>They do not replace playback checks on the target device or a separate backup of important footage.</li>
 </ul>
+<h2>Public test artefacts and source provenance</h2>
+<p>The public repository exposes several artefacts used to maintain and check the project. They are useful for inspecting the test design, but they are not all interchangeable: a synthetic parser test is not a camera recovery test, and a website smoke test is not a damaged-media benchmark.</p>
+<ul>
+  <li><a href="https://github.com/shaunaukb29/sgtqs_qqe/blob/main/tests/g9_corpus_manifest.json">Test-corpus manifest</a>: records public fixture URLs, file sizes, SHA-256 values and licence/provenance notes where available. It also distinguishes camera-origin material that requires manual restoration and is not distributed as a public download.</li>
+  <li><a href="https://github.com/shaunaukb29/sgtqs_qqe/blob/main/scripts/test_g8_2_fmp4_trim.py">Fragmented-MP4 end-to-end harness</a>: documents the browser import, diagnosis, recovery, export and FFmpeg validation sequence used for a truncated fMP4 fixture. The harness has local fixture and tool prerequisites; it is not a one-click hosted demo.</li>
+  <li><a href="https://github.com/shaunaukb29/sgtqs_qqe/blob/main/scripts/test_g8_7_fmp4_edge_cases.mjs">Synthetic fMP4 parser edge-case tests</a>: exercise fragment demuxing details such as multi-track offsets, composition-time offsets, sample flags and malformed fragment limits. These test parser behavior, not an overall repair success rate.</li>
+  <li><a href="https://github.com/shaunaukb29/sgtqs_qqe/blob/main/scripts/test_site_output.py">Website and SEO checks</a> and <a href="https://github.com/shaunaukb29/sgtqs_qqe/blob/main/scripts/test_ui_and_privacy.py">browser UI/privacy smoke test</a>: run in the current GitHub Actions workflow. They check generated pages, links, metadata, the embedded repair interface and same-origin browser requests; they are not media-recovery fixture tests.</li>
+</ul>
+<p>Publicly downloadable SampleFiles fixtures used in the corpus include <a href="https://samplefiles-cdn.com/edge-cases/video/fragmented.mp4">fragmented.mp4</a>, <a href="https://samplefiles-cdn.com/edge-cases/video/moov-at-end.mp4">moov-at-end.mp4</a> and <a href="https://samplefiles-cdn.com/edge-cases/video/60fps.mp4">60fps.mp4</a>. Their source and checksum details are listed in the manifest. The Canon, GoPro and iPhone camera-origin examples are not offered as downloads from this page.</p>
+<p>For the container and browser APIs behind these workflows, consult Apple's <a href="https://developer.apple.com/documentation/quicktime-file-format">QuickTime File Format documentation</a>, the W3C <a href="https://www.w3.org/TR/mse-byte-stream-format-isobmff/">ISO BMFF Byte Stream Format note</a> and MDN's <a href="https://developer.mozilla.org/en-US/docs/Web/API/WebCodecs_API">WebCodecs documentation</a>.</p>
 <p>Unspool's engineering and content notes are maintained in the <a href="https://github.com/shaunaukb29/sgtqs_qqe">public source repository</a>. You can also read <a href="/how-it-works/">the recovery pipeline</a> and <a href="/guides/fragmented-mp4-repair/">the fragmented MP4 method guide</a>.</p>
 """,
     },
@@ -295,7 +305,7 @@ PAGES: dict[str, dict] = {
 <h2>How videos are handled</h2>
 <p>The selected file is processed in browser-origin storage using the local application workflow. The repair payload is not sent to a remote server for processing in the tested workflow. The browser still downloads the website, repair application and supporting assets. OPFS is browser-managed storage, not a permanent archive; clearing site data can remove it. Users should keep the source recording and create their own backup before attempting recovery.</p>
 
-<h2>Editorial standards and corrections</h2>
+<h2 id="editorial-standards">Editorial standards and corrections</h2>
 <ul>
   <li>We do not publish invented recovery percentages, customer counts, testimonials, star ratings or certifications.</li>
   <li>We separate successful, partial and inconclusive checks instead of treating every export as a complete recovery.</li>
@@ -397,6 +407,8 @@ PAGES: dict[str, dict] = {
     <tr><td>File size and structure appear normal but playback fails</td><td>Codec/profile or decoder compatibility may be the issue</td><td>Try a player that supports the recording's codec before assuming container corruption.</td></tr>
   </tbody>
 </table></div>
+
+<p>Apple's <a href="https://developer.apple.com/documentation/quicktime-file-format/quicktime_movie_files">QuickTime movie-file reference</a> describes the relationship between movie atoms and media data. The error message alone does not establish that the <code>moov</code> atom is missing; the file must be diagnosed before choosing a recovery strategy.</p>
 
 <h2>How Unspool approaches an unfinished recording</h2>
 <p>Unspool diagnoses the copied file first. The recovery path depends on the structure it finds, not simply on the fact that recording stopped unexpectedly.</p>
@@ -510,6 +522,8 @@ PAGES: dict[str, dict] = {
 <h2>Why a simple remux may not be enough</h2>
 <p>A remux tool needs to understand the file's actual container and sample references. Treating every MP4 as one flat collection of samples can fail when media is organised as a sequence of fragments with fragment-specific timing and track information. The appropriate approach is fragment-aware: identify complete units, validate the relationship between fragment metadata and media bytes, and avoid carrying an incomplete trailing fragment into the output.</p>
 
+<p>The W3C <a href="https://www.w3.org/TR/mse-byte-stream-format-isobmff/">ISO BMFF Byte Stream Format specification</a> describes an initialization segment and media segments built around <code>moof</code> and <code>mdat</code> boxes. It is a useful reference for the fragmented layout, although Unspool's tested recovery support remains limited to the cases listed on its <a href="/compatibility/">compatibility page</a>.</p>
+
 <h2>How Unspool handles supported truncated fMP4 files</h2>
 <p>Unspool has a fragment-trimming recovery path for supported fragmented MP4 cases. It inspects the fragment structure, retains complete preceding fragments and trims at the last usable boundary when the trailing fragment is incomplete. This is structural recovery; it does not reconstruct sample data that was only partially written.</p>
 <p>In one public fixture test, a 2.82 MB fragmented MP4 was truncated near its final media data. The documented recovery retained two fragments, eight WebCodecs frames were sampled, and FFmpeg returned <code>rc=0</code>. The resulting file had about 0.889 seconds of trailing video without matching audio. A separate 46.08 MB YouTube-transcoded DJI Neo-labelled fixture, truncated at 80%, retained 51 fragments and had 12 sampled WebCodecs frames; FFmpeg returned <code>rc=0</code>, with about 2.068 seconds of trailing video without matching audio. The latter is a transcode, not an original DJI camera file.</p>
@@ -602,6 +616,9 @@ PAGES: dict[str, dict] = {
   <li>Play the recovered output and test more than its first few seconds. A completed export is not proof that every frame and audio sample is intact.</li>
 </ol>
 
+<h2>Related repair guidance</h2>
+<p>If the file itself will not open, continue with <a href="/ai-corrupted-video-repair/">the corrupted MP4/MOV recovery guide</a> or the step-by-step <a href="/guides/moov-atom-not-found/">moov atom troubleshooting guide</a>. To compare the real constraints of a free browser tool, read <a href="/free-ai-video-repair-online/">the free online video repair checklist</a>. The technical <a href="/how-it-works/">how-it-works page</a> explains the actual Unspool pipeline.</p>
+
 <h2>Frequently asked questions</h2>
 <div class="faq-list">
   <details><summary>Is AI video repair the same as video recovery?</summary><p>No. AI video repair often refers to changing visual quality, while file recovery addresses damaged container metadata, incomplete recordings and truncated media structures.</p></details>
@@ -663,6 +680,9 @@ PAGES: dict[str, dict] = {
 
 <div class="cta-band"><div><h2>Diagnose your corrupted MP4 or MOV</h2><p>Free browser-local recovery for supported file damage. Your original stays separate.</p></div><a class="btn" href="/#repair-workspace">Try video recovery</a></div>
 
+<h2>More troubleshooting and test evidence</h2>
+<p>For the exact missing-index error, see <a href="/guides/moov-atom-not-found/">how to understand “moov atom not found”</a>. If recording stopped unexpectedly, follow the <a href="/guides/recording-interrupted/">interrupted recording checklist</a>. Confirm supported codecs and test cases in the <a href="/compatibility/">compatibility matrix</a> and <a href="/recovery-evidence/">recovery evidence page</a>.</p>
+
 <h2>Frequently asked questions</h2>
 <div class="faq-list">
   <details><summary>Can AI repair a corrupted MP4 file?</summary><p>Some products advertise AI-assisted repair, but check whether they rebuild container metadata, recover streams or only enhance decoded frames. Those are different operations, and results depend on the data that remains.</p></details>
@@ -720,6 +740,9 @@ PAGES: dict[str, dict] = {
 <p>Choose a damaged copy of your file in the repair workspace. The tool diagnoses the container, attempts a compatible recovery if one is available and reports what it could verify. It cannot recreate encoded media data that was never written or has been overwritten.</p>
 <div class="cta-band"><div><h2>Repair a supported MP4 or MOV for free</h2><p>No account, credits, export paywall or remote video upload.</p></div><a class="btn" href="/#repair-workspace">Open Unspool</a></div>
 
+<h2>Choose the right kind of repair</h2>
+<p>For the difference between enhancement and file recovery, read <a href="/ai-video-repair/">AI video repair explained</a>. For a file that will not open, start with <a href="/ai-corrupted-video-repair/">corrupted MP4/MOV recovery</a>. The <a href="/about/">About Unspool page</a> explains the project's testing standards and how to report a correction.</p>
+
 <h2>Frequently asked questions</h2>
 <div class="faq-list">
   <details><summary>Is Unspool really free?</summary><p>Yes. There is no account, subscription, credit system, paid export step or service-imposed daily/monthly repair quota. Browser storage, memory, hardware and codec support still affect practical use.</p></details>
@@ -749,7 +772,7 @@ def header(active: str) -> str:
 def footer() -> str:
     return """<footer class="site-footer"><div class="wrap">
   <div class="footer-grid">
-    <div class="footer-brand"><img src="/assets/unspool-logo.svg" alt="Unspool"><p>Free browser-local MP4 and MOV video repair and recovery. Honest verification, zero server uploads.</p></div>
+    <div class="footer-brand"><img src="/assets/unspool-logo.svg" alt="Unspool"><p>Free browser-local MP4 and MOV video recovery. The selected video is processed on your device, with honest verification limits.</p></div>
     <div><h3>Product</h3><a href="/#repair-workspace">Repair workspace</a><a href="/how-it-works/">How it works</a><a href="/compatibility/">Compatibility</a><a href="/recovery-evidence/">Recovery evidence</a><a href="/about/">About Unspool</a></div>
     <div><h3>Repair guides</h3><a href="/guides/moov-atom-not-found/">Moov atom not found</a><a href="/guides/recording-interrupted/">Interrupted recording</a><a href="/guides/reference-video-for-repair/">Reference video guide</a><a href="/guides/fragmented-mp4-repair/">Fragmented MP4 repair</a></div>
     <div><h3>Learn</h3><a href="/ai-video-repair/">AI video repair explained</a><a href="/ai-corrupted-video-repair/">AI corrupted video repair</a><a href="/free-ai-video-repair-online/">Free online options</a></div>
@@ -764,7 +787,7 @@ def jsonld_for(path: str, page: dict) -> str:
         data = {
             "@context": "https://schema.org",
             "@graph": [
-                {"@type": "Organization", "@id": f"{BASE_URL}/#org", "name": "Unspool", "url": f"{BASE_URL}/", "logo": f"{BASE_URL}/assets/unspool-mark.svg"},
+                {"@type": "Organization", "@id": f"{BASE_URL}/#org", "name": "Unspool project", "url": f"{BASE_URL}/", "logo": f"{BASE_URL}/assets/unspool-mark.svg", "sameAs": ["https://github.com/shaunaukb29/sgtqs_qqe"]},
                 {"@type": "WebSite", "@id": f"{BASE_URL}/#website", "name": "Unspool", "url": f"{BASE_URL}/", "publisher": {"@id": f"{BASE_URL}/#org"}},
                 {"@type": "SoftwareApplication", "name": "Unspool", "url": f"{BASE_URL}/", "applicationCategory": "MultimediaApplication", "operatingSystem": "Web browser", "description": page["description"], "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}},
             ],
@@ -773,7 +796,7 @@ def jsonld_for(path: str, page: dict) -> str:
         data = {
             "@context": "https://schema.org",
             "@graph": [
-                {"@type": "Article", "headline": page["h1"], "description": page["description"], "mainEntityOfPage": canonical, "publisher": {"@type": "Organization", "name": "Unspool", "url": f"{BASE_URL}/"}},
+                {"@type": "Article", "headline": page["h1"], "description": page["description"], "mainEntityOfPage": canonical, "author": {"@type": "Organization", "@id": f"{BASE_URL}/#org", "name": "Unspool project", "url": f"{BASE_URL}/about/"}, "publisher": {"@id": f"{BASE_URL}/#org"}, "dateModified": LASTMOD, "inLanguage": "en", "isPartOf": {"@id": f"{BASE_URL}/#website"}},
                 {"@type": "BreadcrumbList", "itemListElement": [
                     {"@type": "ListItem", "position": 1, "name": "Home", "item": f"{BASE_URL}/"},
                     {"@type": "ListItem", "position": 2, "name": page["crumb"], "item": canonical},
@@ -806,6 +829,7 @@ def render_page(path: str, page: dict) -> str:
     <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> / <span>{escape(page['crumb'])}</span></nav>
     <h1>{escape(page['h1'])}</h1>
     <p class="hero-lead">{escape(page['lead'])}</p>
+    <p class="article-meta">Published by <a href="/about/">Unspool project</a> · Reviewed against the current published repair workflow and test records on 28 December 2026 · <a href="/about/#editorial-standards">Editorial standards</a></p>
   </div></section>
   <article class="article-body"><div class="wrap wrap--narrow">{page['body']}</div></article>
 </main>"""
@@ -817,6 +841,7 @@ def render_page(path: str, page: dict) -> str:
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{title}</title>
   <meta name="description" content="{desc}">
+  <meta name="author" content="Unspool project">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
   <link rel="canonical" href="{canonical}">
   <meta property="og:type" content="{'website' if path == '/' else 'article'}">
