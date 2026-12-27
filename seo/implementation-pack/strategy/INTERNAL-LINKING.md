@@ -21,7 +21,8 @@
 | Moov guide | Reference guide, how it works, compatibility, home/tool |
 | Interrupted recording guide | Moov guide, fragmented MP4 guide, reference guide, home/tool |
 | Reference guide | Compatibility, evidence, moov guide, home/tool |
-| Fragmented MP4 guide | How it works, compatibility, evidence, home/tool |\n| AI video repair guide | Home/tool, how it works, compatibility |
+| Fragmented MP4 guide | How it works, compatibility, evidence, home/tool |
+| AI video repair guide | Home/tool, how it works, compatibility |
 
 ## Rules
 
