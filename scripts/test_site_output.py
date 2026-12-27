@@ -4,6 +4,8 @@
 from __future__ import annotations
 
 import json
+import re
+from html import unescape
 import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 from pathlib import Path
@@ -160,6 +162,21 @@ def main() -> int:
                 assert target_audit is not None and parts.fragment in target_audit.ids, (
                     f"Broken anchor in {source_path.relative_to(DIST)}: {target}"
                 )
+
+    # Keep the three AI-query landing pages useful, distinct and explicit about product scope.
+    intent_pages = {
+        "/ai-video-repair/": ("visual enhancement", "structural recovery", "does not use ai"),
+        "/ai-corrupted-video-repair/": ("truncated", "moov", "reference recording", "does not use ai"),
+        "/free-ai-video-repair-online/": ("no account", "no credits", "locally in your browser", "does not use ai"),
+    }
+    for route, required_phrases in intent_pages.items():
+        page_html = document_path(route).read_text(encoding="utf-8")
+        visible = unescape(re.sub(r"<[^>]+>", " ", page_html)).lower()
+        words = re.findall(r"\\b[\\w'-]+\\b", visible)
+        assert len(words) >= 350, f"Thin AI-intent landing page: {route} ({len(words)} words)"
+        assert len(re.findall(r"<h2\\b", page_html, flags=re.IGNORECASE)) >= 5, f"Missing useful sections on {route}"
+        for phrase in required_phrases:
+            assert phrase in visible, f"Missing intent/scope phrase on {route}: {phrase}"
 
     sitemap = ET.parse(DIST / "sitemap.xml").getroot()
     sitemap_urls = [node.text for node in sitemap.findall("sm:url/sm:loc", NS)]

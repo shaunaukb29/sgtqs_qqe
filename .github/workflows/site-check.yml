@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - fix/unspool-launch-review
+      - feat/unspool-production-site
       - main
   pull_request:
     branches:

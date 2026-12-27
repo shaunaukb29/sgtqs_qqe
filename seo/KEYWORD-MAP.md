@@ -6,7 +6,7 @@ Status: Initial qualitative map, 27 December 2026. Market used for initial SERP 
 
 | Page | Intent | Lead theme | Status |
 |---|---|---|---|
-| / | Repair a damaged video now | free online video repair | Primary product page |
+| / | Repair a damaged video now | free online video repair | Primary product page |\n| /ai-video-repair/ | Understand AI video repair terminology | AI video repair | Live explanatory page; explicitly says Unspool does not use AI |\n| /ai-corrupted-video-repair/ | Recover a corrupted MP4 or MOV | AI corrupted video repair | Live recovery-intent page; clear repair scope and reference requirements |\n| /free-ai-video-repair-online/ | Evaluate a free online repair option | free AI video repair online | Live free-tool intent page; explains quotas, export and local-processing limits |
 | /guides/corrupted-mp4/ | MP4 will not open or play | repair corrupted MP4 | Proposed |
 | /guides/repair-mov-video/ | MOV footage is damaged | repair MOV video | Proposed |
 | /guides/video-recording-interrupted/ | Recording stopped unexpectedly | repair interrupted video recording | Proposed |
@@ -26,7 +26,7 @@ Supporting sections: Repair an MP4 or MOV video in your browser; How Unspool vid
 
 ## AI keyword policy
 
-Research AI-related searches such as AI video repair and AI video recovery, but do not claim that Unspool uses AI or optimize the product as an AI repair system unless the shipped application genuinely uses an AI model in its repair workflow. Rust, WebAssembly, FFmpeg, structural analysis and deterministic recovery heuristics are not automatically AI. Until AI functionality is verified, use the factual descriptor Free Online Video Repair & Recovery. Do not put AI in the homepage title, H1, structured data or feature claims solely to capture search demand.
+AI-related landing pages may answer informational and problem-solving searches such as “AI video repair”, “AI corrupted video repair” and “free AI video repair online”, provided they clearly distinguish visual enhancement from file recovery and disclose that Unspool does not use AI. Do not describe the product or repair engine as AI-powered. Rust, WebAssembly, FFmpeg, structural analysis and deterministic recovery heuristics are not automatically AI. Keep the homepage title, H1, structured data and product claims factual; use AI wording only where the page is explaining the search term and its limits.
 
 ## Cannibalization rules
 
