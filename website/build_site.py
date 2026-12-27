@@ -64,6 +64,18 @@ PAGES: dict[str, dict] = {
   </div>
 </section>
 
+<section class="section" aria-labelledby="ai-guides-heading">
+  <div class="wrap">
+    <h2 id="ai-guides-heading">Looking for AI video repair?</h2>
+    <p class="section-intro">The term can mean visual enhancement or recovery of a corrupted recording. These guides explain the difference and help you choose the right tool for the problem.</p>
+    <div class="grid-3">
+      <a class="card card-link" href="/ai-video-repair/"><span class="card-num">UNDERSTAND THE TERM</span><h3>AI video repair explained</h3><p>Compare AI enhancement with structural MP4 and MOV file recovery.</p></a>
+      <a class="card card-link" href="/ai-corrupted-video-repair/"><span class="card-num">FIX A FILE ERROR</span><h3>AI corrupted video repair</h3><p>Learn what causes corrupted recordings and which recovery method may apply.</p></a>
+      <a class="card card-link" href="/free-ai-video-repair-online/"><span class="card-num">COMPARE FREE OPTIONS</span><h3>Free AI video repair online</h3><p>Check credits, export walls, upload handling and practical file limits.</p></a>
+    </div>
+  </div>
+</section>
+
 <section class="section" aria-labelledby="faq-heading">
   <div class="wrap wrap--narrow">
     <h2 id="faq-heading">Frequently asked questions</h2>
@@ -250,56 +262,186 @@ PAGES: dict[str, dict] = {
 """,
     },
     "/ai-video-repair/": {
-        "title": "AI Video Repair: Can AI Fix a Corrupted MP4 or MOV? | Unspool",
-        "description": "Learn what AI video repair can actually fix and the difference between visual enhancement and corrupted-file recovery.",
-        "h1": "AI video repair: can AI fix a corrupted MP4 or MOV?",
-        "lead": "Most tools marketed as “AI video repair” actually enhance visual quality — they do not fix broken MP4/MOV container headers or missing <code>moov</code> atoms.",
+        "title": "AI Video Repair: Fix Visual Problems or a Corrupted MP4? | Unspool",
+        "description": "Understand what AI video repair means, when visual enhancement helps, and when a damaged MP4 or MOV needs structural file recovery instead.",
+        "h1": "AI video repair: understand what needs fixing first",
+        "lead": "The phrase “AI video repair” can describe visual restoration or file recovery. They solve different problems. This guide helps you choose the right approach before you risk changing an important recording.",
         "type": "article",
         "crumb": "AI video repair",
         "body": """
-<h2>Visual enhancement vs. structural file recovery</h2>
+<p class="section-intro">A video can be damaged in two very different ways: the picture may look poor even though the file plays, or the file itself may be incomplete and refuse to open. The first problem may call for visual enhancement. The second needs a file-recovery workflow.</p>
+
+<h2>What do people mean by AI video repair?</h2>
+<p>Most searches for AI video repair fall into one of two groups. Some people want to improve the appearance of footage. Others have a recording that will not open, has the wrong duration, stops partway through or displays a file error. A tool that improves decoded frames is not automatically able to repair the MP4 or MOV container that holds those frames.</p>
+<div class="grid-2">
+  <div class="card"><span class="card-num">VISUAL RESTORATION</span><h3>Improve footage that already plays</h3><p>AI enhancement products may denoise grain, sharpen soft footage, upscale resolution, stabilise motion or generate intermediate frames. These operations change how decoded footage looks.</p></div>
+  <div class="card"><span class="card-num">FILE RECOVERY</span><h3>Make an unreadable recording playable</h3><p>Structural recovery inspects the media container, tracks and sample indexes. It may rebuild supported metadata or preserve complete media fragments when a recording was interrupted.</p></div>
+</div>
+
+<h2>Which kind of tool matches your problem?</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>What you notice</th><th>What to investigate</th><th>Why</th></tr></thead>
+  <tbody>
+    <tr><td>The video opens, but looks blurry or noisy</td><td>Visual enhancement or restoration</td><td>The file is readable; the issue is the appearance of decoded frames.</td></tr>
+    <tr><td>The picture is low resolution</td><td>Upscaling</td><td>Upscaling creates a larger output and may generate visual detail.</td></tr>
+    <tr><td>An MP4 or MOV will not open</td><td>File diagnosis and structural recovery</td><td>The container, index or recording may be incomplete.</td></tr>
+    <tr><td>The player reports “moov atom not found”</td><td>MP4/MOV metadata reconstruction</td><td>The movie index may be missing even when encoded media bytes remain.</td></tr>
+    <tr><td>A recording stops at the same point every time</td><td>Truncation or fragment analysis</td><td>The final media data or fragment may be incomplete.</td></tr>
+  </tbody>
+</table></div>
+
+<h2>Can AI repair a video that will not open?</h2>
+<p>Not by visual enhancement alone. An enhancement model generally needs frames it can decode. When an MP4 or MOV cannot be parsed because its <code>moov</code> index is missing, a visual model cannot simply infer the original track tables, timestamps and sample offsets. A file-recovery tool must first determine whether enough original media data and compatible metadata remain.</p>
+<p>Even a successful structural repair cannot recreate encoded footage that was never written, deleted or overwritten. AI-generated frames may look plausible, but they are not a recovery of the original recording.</p>
+
+<h2>Where Unspool fits</h2>
+<p>Unspool is a free browser-based MP4 and MOV structural-recovery tool. It uses deterministic Rust and WebAssembly logic rather than an AI model. The workflow diagnoses the file, attempts a supported recovery method, checks the output with container parsing and sampled WebCodecs decoding, then saves a separate recovered copy.</p>
 <ul>
-  <li><strong>AI video enhancement:</strong> upscales resolution, denoises grain, sharpens soft footage, or interpolates frames — it requires a file that already opens and plays.</li>
-  <li><strong>Structural file recovery (Unspool):</strong> parses binary MP4/MOV containers deterministically in WebAssembly to rebuild missing indexes or trim truncated fragments so unplayable files open again.</li>
+  <li><strong>Truncated MP4 or MOV:</strong> attempts a remux when the existing index can be used to preserve complete media samples.</li>
+  <li><strong>Truncated fragmented MP4:</strong> can trim an incomplete trailing fragment while retaining complete preceding fragments.</li>
+  <li><strong>Missing <code>moov</code> atom:</strong> may attempt reconstruction with a matching built-in profile or a compatible healthy reference recording.</li>
 </ul>
-<p><strong>Honesty note:</strong> Unspool does <strong>not</strong> use a machine-learning model and does <strong>not</strong> enhance visual quality, denoise, upscale, or invent missing frames. It focuses strictly on safe, verifiable MP4/MOV container recovery.</p>
-<div class="cta-band"><div><h2>Need to fix a file that will not open?</h2><p>Run free, deterministic browser-local recovery in Unspool.</p></div><a class="btn" href="/#repair-workspace">Open Repair Tool</a></div>
+<p>Unspool does not denoise, deblur, sharpen, upscale, interpolate frames or generate replacement footage. It is for damaged file structure, not visual enhancement.</p>
+<div class="callout"><p><strong>Not sure which problem you have?</strong> Start with diagnosis. Unspool reports what it detects and whether a supported recovery path is available before you choose to run it.</p></div>
+<div class="cta-band"><div><h2>Trying to open a corrupted MP4 or MOV?</h2><p>Diagnose it in your browser. No account, credits or service-imposed repair quota.</p></div><a class="btn" href="/#repair-workspace">Open free video repair</a></div>
+
+<h2>How to choose a video repair tool safely</h2>
+<ol>
+  <li>Keep an untouched copy of the original recording.</li>
+  <li>Check whether the file opens. If it does, decide whether the problem is visual quality or file playback.</li>
+  <li>Read the actual recovery methods and supported formats rather than relying on the word “AI” in a product description.</li>
+  <li>Check whether processing uploads your recording to a remote server and whether export requires payment.</li>
+  <li>Play the recovered output and test more than its first few seconds. A completed export is not proof that every frame and audio sample is intact.</li>
+</ol>
+
+<h2>Frequently asked questions</h2>
+<div class="faq-list">
+  <details><summary>Is AI video repair the same as video recovery?</summary><p>No. AI video repair often refers to changing visual quality, while file recovery addresses damaged container metadata, incomplete recordings and truncated media structures.</p></details>
+  <details><summary>Can AI restore a video that will not open?</summary><p>A visual enhancement model normally needs decodable frames. If the container is damaged, diagnose and recover the file structure first. Whether recovery is possible depends on the data that remains.</p></details>
+  <details><summary>Does Unspool use AI?</summary><p>No. Unspool uses deterministic Rust/WebAssembly parsing and recovery methods for supported MP4 and MOV damage. It does not use a machine-learning model, neural network or LLM.</p></details>
+  <details><summary>Can Unspool improve blurry or low-resolution footage?</summary><p>No. Unspool repairs supported file-structure problems. It does not sharpen, denoise, upscale or otherwise enhance the visual quality of a playable video.</p></details>
+</div>
 """,
     },
     "/ai-corrupted-video-repair/": {
-        "title": "AI Corrupted Video Repair: Can AI Fix Damaged MP4 & MOV Files? | Unspool",
-        "description": "Can AI repair a corrupted MP4 or MOV? Learn what causes video corruption and when structural file recovery is needed.",
-        "h1": "AI corrupted video repair: what actually fixes a damaged MP4 or MOV?",
-        "lead": "When a video reports “invalid file” or “moov atom not found”, deterministic container reconstruction — not generative AI — is what restores playback safely.",
+        "title": "AI Corrupted Video Repair: Recover Damaged MP4 & MOV Files | Unspool",
+        "description": "Learn how to diagnose a corrupted MP4 or MOV, what recovery methods can fix, when a reference clip is needed, and where AI enhancement falls short.",
+        "h1": "AI corrupted video repair: how to recover a damaged MP4 or MOV",
+        "lead": "When an MP4 or MOV will not open, the problem may be inside the file container rather than the picture. Identify the failure before choosing a repair method or an AI enhancement tool.",
         "type": "article",
         "crumb": "AI corrupted video repair",
         "body": """
-<h2>Why you do not want generative AI rebuilding damaged footage</h2>
-<p>A real recording has exact encoded frames stored in <code>mdat</code>. Recovering them requires locating real sample boundaries, restoring valid <code>moov</code>/<code>stbl</code> or <code>moof</code> tables, and verifying decoded output — not generating plausible-looking synthetic frames.</p>
-<h2>When Unspool can help</h2>
-<p>Unspool runs deterministic Rust/WASM recovery directly in your browser for truncated MP4/MOV files, truncated fragmented MP4s, and supported missing-<code>moov</code> cases (with a built-in profile or matching reference video). Read our <a href="/guides/moov-atom-not-found/">moov atom guide</a> or <a href="/recovery-evidence/">documented test results</a>.</p>
-<div class="cta-band"><div><h2>Diagnose your corrupted file</h2><p>Free, no account, processed locally in your browser.</p></div><a class="btn" href="/#repair-workspace">Try Unspool Free</a></div>
+<p class="section-intro">A corrupted video may refuse to open, show an incorrect duration, freeze during playback or stop before the recording ends. The label “AI repair” does not explain which of these problems a service can actually recover.</p>
+
+<h2>What causes an MP4 or MOV to become corrupted?</h2>
+<ul>
+  <li><strong>Recording interrupted:</strong> a camera loses power, a battery runs out or storage fills before the file is finalised.</li>
+  <li><strong>Incomplete transfer:</strong> a copy from a memory card, phone or external drive ends before all bytes are transferred.</li>
+  <li><strong>Container metadata damaged:</strong> the movie index or track information is missing or inconsistent, even though some encoded media remains.</li>
+  <li><strong>Truncated media:</strong> the file ends during a video or audio sample, or in the middle of a fragmented MP4 segment.</li>
+  <li><strong>Unsupported encoding:</strong> the file may be structurally healthy but use a codec or profile that the playback application cannot decode.</li>
+</ul>
+<div class="callout"><p><strong>Protect the recording first.</strong> Do not format the memory card, overwrite the original or repeatedly run repair attempts against the only copy. Make a duplicate and work from that copy.</p></div>
+
+<h2>Can AI fix a corrupted video file?</h2>
+<p>That depends on what the tool means by AI repair. A visual model can work with frames that are already decoded, but it does not automatically reconstruct a missing MP4 index or recover media bytes that were never recorded. File-level recovery needs to inspect the container and determine which original streams and samples remain usable.</p>
+<p>Generated replacement frames are not the same as recovering the original footage. If the encoded data has been overwritten or was never saved, no structural repair can restore those exact frames.</p>
+
+<h2>Match the repair method to the damage</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Symptom or damage</th><th>Possible recovery path</th><th>Important limitation</th></tr></thead>
+  <tbody>
+    <tr><td>MP4/MOV index exists but points past the end of a truncated file</td><td>Structural remux</td><td>Can preserve complete samples; missing tail data cannot be recreated.</td></tr>
+    <tr><td>Fragmented MP4 ends in an incomplete fragment</td><td>Fragment-aware trimming</td><td>The incomplete trailing fragment may be discarded; the recovered duration can be shorter.</td></tr>
+    <tr><td>“Moov atom not found”</td><td>Missing-index reconstruction</td><td>May require a matching built-in camera profile or a healthy reference clip from the same recording mode.</td></tr>
+    <tr><td>Unsupported codec or profile</td><td>Compatible playback or decoding software</td><td>A container repair cannot add codec support to a browser decoder.</td></tr>
+    <tr><td>Encoded media bytes are missing or overwritten</td><td>Restore from a backup or source card image</td><td>Missing original data cannot be recovered by rebuilding the container.</td></tr>
+  </tbody>
+</table></div>
+
+<h2>How to try recovering a corrupted video with Unspool</h2>
+<ol>
+  <li><strong>Make a copy.</strong> Keep the original untouched on its storage device.</li>
+  <li><strong>Open the repair workspace.</strong> Select the copied MP4 or MOV file. Processing runs locally in your browser.</li>
+  <li><strong>Read the diagnosis.</strong> Check the detected container issue, suggested strategy and whether a reference recording is required.</li>
+  <li><strong>Attempt the available recovery.</strong> Unspool uses a no-reference remux for supported truncation, fragment trimming for supported fragmented MP4 cases, or profile/reference-assisted reconstruction for selected missing-index cases.</li>
+  <li><strong>Review verification.</strong> Unspool checks container structure and samples decoded frames using WebCodecs. Sampled verification is not a guarantee that every frame or audio sample in the full file is valid.</li>
+  <li><strong>Save a separate output.</strong> Export does not overwrite the selected original.</li>
+</ol>
+
+<h2>When does a reference video help?</h2>
+<p>If the <code>moov</code> atom is completely missing, the file may no longer contain the track descriptions, codec configuration or timing tables needed to interpret the remaining media payload. A healthy reference recording from the same camera and matching recording settings can provide compatible structural information. Match the camera model, resolution, frame rate, codec, bit depth, HDR mode and audio settings as closely as possible.</p>
+<p>Some supported camera profiles can be attempted without supplying a reference. Other files require a compatible reference clip. The diagnosis should tell you which route is available. Read the <a href="/guides/moov-atom-not-found/">moov atom not found guide</a> and <a href="/guides/reference-video-for-repair/">reference video guide</a> before selecting a donor clip.</p>
+
+<div class="cta-band"><div><h2>Diagnose your corrupted MP4 or MOV</h2><p>Free browser-local recovery for supported file damage. Your original stays separate.</p></div><a class="btn" href="/#repair-workspace">Try video recovery</a></div>
+
+<h2>Frequently asked questions</h2>
+<div class="faq-list">
+  <details><summary>Can AI repair a corrupted MP4 file?</summary><p>Some products advertise AI-assisted repair, but check whether they rebuild container metadata, recover streams or only enhance decoded frames. Those are different operations, and results depend on the data that remains.</p></details>
+  <details><summary>Can a corrupted MOV be repaired without a reference file?</summary><p>Some supported truncation cases do not need a reference. Missing-index reconstruction may need a matching built-in profile or a healthy reference recorded with compatible settings.</p></details>
+  <details><summary>What does “moov atom not found” mean?</summary><p>The player or parser cannot find the MP4/MOV movie metadata index it needs to locate and time the media tracks. Recovery may be possible if enough media data remains and compatible track information can be reconstructed.</p></details>
+  <details><summary>Does Unspool use an AI model?</summary><p>No. Its supported recovery methods use deterministic Rust/WebAssembly container parsing and reconstruction. It does not generate replacement frames or enhance image quality.</p></details>
+</div>
 """,
     },
     "/free-ai-video-repair-online/": {
-        "title": "Free AI Video Repair Online: What Can You Fix Without Paying? | Unspool",
-        "description": "Compare free AI video enhancement with MP4/MOV file recovery and understand credits, limits, uploads and export restrictions.",
-        "h1": "Free AI video repair online: understand the tools before you upload",
-        "lead": "Many “free” online repair tools let you upload and preview a clip, then lock full downloads behind credits or subscriptions. Here is how Unspool differs.",
+        "title": "Free AI Video Repair Online: No Credits or Upload Paywall | Unspool",
+        "description": "Compare free AI video repair options, check for credits and export limits, and learn when a corrupted MP4 or MOV needs file recovery instead.",
+        "h1": "Free AI video repair online: what is actually free?",
+        "lead": "Before uploading a video, check whether “free” means full repair and export or only a short preview. Also make sure the tool solves your problem: visual enhancement and corrupted-file recovery are not the same.",
         "type": "article",
         "crumb": "Free AI video repair online",
         "body": """
-<h2>Watch for common “free” restrictions</h2>
+<p class="section-intro">A free online video tool can still have limits at the point that matters most: exporting the repaired file. Compare the whole workflow, not just the upload button or the promise of a free preview.</p>
+
+<h2>What should you check before using a free online video repair tool?</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Question</th><th>Why it matters</th></tr></thead>
+  <tbody>
+    <tr><td>Is the full repair free, or only the preview?</td><td>Some services let you upload or preview a result before asking for payment to export.</td></tr>
+    <tr><td>Are there credits or daily limits?</td><td>A free tier may run out after a small number of jobs or a short amount of footage.</td></tr>
+    <tr><td>Is there a file-size or duration cap?</td><td>Camera, drone and dashcam recordings can be much larger than short social clips.</td></tr>
+    <tr><td>Is an account required?</td><td>Registration may be required before processing, downloading or using the next repair.</td></tr>
+    <tr><td>Is the video uploaded to a server?</td><td>Remote processing means transferring a personal or client recording outside your device.</td></tr>
+    <tr><td>What does the output check prove?</td><td>A completed progress bar or generated preview does not prove the full recording plays correctly.</td></tr>
+  </tbody>
+</table></div>
+
+<h2>Free AI enhancement and free video-file recovery are different</h2>
+<div class="grid-2">
+  <div class="card"><span class="card-num">VISUAL QUALITY</span><h3>Enhance a video that opens</h3><p>AI video enhancers may sharpen, denoise, upscale or interpolate frames. Check their output resolution, processing credits and whether a watermark is added to exports.</p></div>
+  <div class="card"><span class="card-num">FILE STRUCTURE</span><h3>Recover a video that will not open</h3><p>MP4/MOV recovery addresses incomplete indexes, interrupted recordings and truncated fragments. Visual enhancement is not a substitute for repairing a damaged container.</p></div>
+</div>
+
+<h2>What is free with Unspool?</h2>
+<p>Unspool is free to use for its supported MP4 and MOV structural-recovery workflows. There is no account, subscription, credit system, paid export step or service-imposed daily or monthly repair quota.</p>
 <ul>
-  <li>Pay-to-export walls that charge only after waiting for a server upload.</li>
-  <li>Daily/monthly credit caps or low-resolution watermarked previews.</li>
-  <li>Cloud storage retention of personal, dashcam, or client videos.</li>
+  <li><strong>Browser-local processing:</strong> the selected video is handled in your browser and is not uploaded to a remote repair server.</li>
+  <li><strong>Separate original and output:</strong> recovery uses working data and saves a separate recovered file rather than overwriting the source.</li>
+  <li><strong>No service upload-size cap:</strong> there is no arbitrary server upload allowance because the repair runs on your device.</li>
+  <li><strong>Diagnosis before recovery:</strong> the tool reports the detected issue and available recovery strategy so you can decide whether to proceed.</li>
+  <li><strong>Output checks:</strong> container parsing and sampled WebCodecs decoding are used to assess the recovered file before export.</li>
 </ul>
-<h2>How Unspool works instead</h2>
-<p>Unspool is completely free for MP4 and MOV structural recovery — no account, no credits, no subscription, and no service-imposed daily quotas. Processing runs locally in your browser with WebAssembly and OPFS. Note that Unspool does <strong>not</strong> use AI enhancement or upscaling; it recovers damaged container structures.</p>
-<div class="cta-band"><div><h2>Repair a corrupted MP4 or MOV now</h2><p>No upload queue, no account, no paywall.</p></div><a class="btn" href="/#repair-workspace">Open Unspool</a></div>
+<div class="callout"><p><strong>Free does not mean unlimited device resources.</strong> Practical file size and processing depend on your browser's OPFS storage quota, available memory, hardware, codec support and the complexity of the recording. One recovery job runs at a time in a browser tab.</p></div>
+
+<h2>Does Unspool use AI?</h2>
+<p>No. Unspool uses deterministic Rust/WebAssembly recovery logic. It does not use a machine-learning model, neural network or LLM, and it does not sharpen, denoise, upscale or generate replacement footage. This page targets the wording people use when searching for free AI video repair, but the tool itself is specifically for supported MP4/MOV file recovery.</p>
+<p>If your video opens but looks blurry, noisy or low-resolution, Unspool is not the right tool. Look for a visual enhancement product that shows its before-and-after results and clearly explains whether it uses credits or limits exports. If the file will not open or was interrupted during recording, Unspool may be able to recover the supported file structure.</p>
+
+<h2>Try free browser-based MP4 and MOV recovery</h2>
+<p>Choose a damaged copy of your file in the repair workspace. The tool diagnoses the container, attempts a compatible recovery if one is available and reports what it could verify. It cannot recreate encoded media data that was never written or has been overwritten.</p>
+<div class="cta-band"><div><h2>Repair a supported MP4 or MOV for free</h2><p>No account, credits, export paywall or remote video upload.</p></div><a class="btn" href="/#repair-workspace">Open Unspool</a></div>
+
+<h2>Frequently asked questions</h2>
+<div class="faq-list">
+  <details><summary>Is Unspool really free?</summary><p>Yes. There is no account, subscription, credit system, paid export step or service-imposed daily/monthly repair quota. Browser storage, memory, hardware and codec support still affect practical use.</p></details>
+  <details><summary>Is there a maximum file size?</summary><p>There is no arbitrary server upload-size cap because processing is local. The practical maximum depends on the browser's available storage and memory, the device and the file's codec and structure.</p></details>
+  <details><summary>Are videos uploaded when I use Unspool?</summary><p>No. The repair workflow processes the selected video locally in your browser and does not upload it to a remote repair server.</p></details>
+  <details><summary>Does free AI video repair improve blur or resolution?</summary><p>That is generally a visual enhancement task. Unspool does not use AI and does not enhance picture quality; it attempts supported structural recovery for corrupted MP4 and MOV files.</p></details>
+</div>
 """,
     },
+
 }
 
 
