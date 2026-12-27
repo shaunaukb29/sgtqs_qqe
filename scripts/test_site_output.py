@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 import re
+import struct
 from html import unescape
 import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
@@ -156,6 +157,19 @@ def main() -> int:
                 graph_nodes = payload.get("@graph", [])
                 assert any(node.get("@type") == "Organization" and node.get("@id") == f"{BASE_URL}/#org" for node in graph_nodes), f"Missing Organization schema on {route}"
 
+    # Social previews are crawlable and use a correctly sized raster image.
+    homepage_html = (DIST / "index.html").read_text(encoding="utf-8")
+    assert 'property="og:image"' in homepage_html
+    assert 'content="summary_large_image"' in homepage_html
+    assert 'name="twitter:image"' in homepage_html
+    og_image = DIST / "assets" / "unspool-og.png"
+    assert og_image.is_file(), "Missing social preview image."
+    og_bytes = og_image.read_bytes()
+    assert og_bytes[:8] == bytes([137, 80, 78, 71, 13, 10, 26, 10]), "Social preview is not a PNG."
+    assert struct.unpack(">II", og_bytes[16:24]) == (1200, 630), "Social preview must be 1200x630."
+    evidence_title = "".join(page_audits["/recovery-evidence/"].title_parts)
+    assert "Benchmarks" not in evidence_title, "Evidence title must not overstate benchmark coverage."
+
     all_html = list(DIST.rglob("*.html"))
     parsed_by_path = {path.resolve(): parse_html(path) for path in all_html}
     for source_path, source_audit in parsed_by_path.items():
@@ -219,6 +233,21 @@ def main() -> int:
     repair_html = (DIST / "repair" / "index.html").read_text(encoding="utf-8").lower()
     repair_robots = parse_html(DIST / "repair" / "index.html").meta.get("robots", [])
     assert repair_robots == ["noindex, follow"], "Repair iframe should remain noindex."
+    assert '<script src="./embed.js"></script>' in repair_html, "Missing CSP-compatible embed script."
+    for tag in (
+        '<a class="brand" href="/" target="_top"',
+        '<a href="/how-it-works/" target="_top"',
+        '<a href="/compatibility/" target="_top"',
+        '<a href="/recovery-evidence/" target="_top"',
+    ):
+        assert tag in repair_html, f"Embedded site navigation must escape the iframe: {tag}"
+    assert (DIST / "repair" / "embed.js").is_file(), "Missing embed-mode script asset."
+    embed_js_output = (DIST / "repair" / "embed.js").read_text(encoding="utf-8")
+    assert 'params.get("embed") === "1"' in embed_js_output
+    repair_css = (DIST / "repair" / "styles.css").read_text(encoding="utf-8")
+    assert "html.embed-mode .site-header" in repair_css
+    assert "html.embed-mode .hero" in repair_css
+    assert 'src="/repair/?embed=1"' in homepage_html, "Homepage must load repair in embed mode."
     for stale in ("not yet available in browser", "writer integration is pending", "not yet enabled in the browser worker"):
         assert stale not in repair_html, f"Outdated repair claim remains: {stale}"
     assert (DIST / "repair" / "main.js").is_file()
@@ -229,6 +258,7 @@ def main() -> int:
     for config_path, expected_output in ((ROOT / "vercel.json", "website/dist"), (ROOT / "website" / "vercel.json", "dist")):
         config = json.loads(config_path.read_text(encoding="utf-8"))
         assert config.get("outputDirectory") == expected_output, f"Wrong outputDirectory in {config_path}"
+        assert config.get("trailingSlash") is True, f"trailingSlash must be true in {config_path}"
         headers = {header["key"].lower(): header["value"] for block in config["headers"] for header in block["headers"]}
         assert headers.get("cross-origin-opener-policy") == "same-origin"
         assert headers.get("cross-origin-embedder-policy") == "require-corp"

@@ -214,10 +214,10 @@ PAGES: dict[str, dict] = {
     },
 
     "/recovery-evidence/": {
-        "title": "Video Repair Test Results, Methodology & Benchmarks | Unspool",
-        "description": "Review Unspool's documented Canon, GoPro, iPhone and fragmented MP4 recovery tests, fixture types, validation methods and known limitations.",
-        "h1": "Video repair test results and recovery methodology",
-        "lead": "This page records what has actually been exercised: the type of source file, the corruption scenario, the recovery path and the checks applied to the output. Camera originals, public transcodes and synthetic benchmarks are kept separate.",
+        "title": "Video Repair Test Evidence & Methodology | Unspool",
+        "description": "Review Unspool's documented Canon, GoPro, iPhone and fragmented MP4 recovery tests, fixture provenance, validation methods and limitations.",
+        "h1": "Video repair test evidence and methodology",
+        "lead": "This page records what has actually been exercised: the type of source file, the corruption scenario, the recovery path and the checks applied to the output. Camera originals, public transcodes and synthetic browser workloads are kept separate.",
         "type": "article",
         "crumb": "Recovery evidence",
         "body": """
@@ -299,7 +299,7 @@ PAGES: dict[str, dict] = {
 <p>The distinction matters. Rebuilding an MP4 container may make surviving encoded samples readable, but it cannot restore picture or sound data that was never written or has been overwritten. When a missing movie index needs to be reconstructed, a matching built-in camera profile or a healthy reference clip may be required.</p>
 
 <h2>How the project tests recovery claims</h2>
-<p>Test evidence is separated into camera-origin recordings with controlled corruption, publicly downloadable fixtures and synthetic browser workloads. Each category is labelled so a transcoded sample is not presented as a camera original and a synthetic large-file benchmark is not presented as a camera compatibility result.</p>
+<p>Test evidence is separated into camera-origin recordings with controlled corruption, publicly downloadable fixtures and synthetic browser workloads. Each category is labelled so a transcoded sample is not presented as a camera original and a synthetic large-file workload is not presented as a camera compatibility result.</p>
 <p>For a documented case, the project records the source/fixture, damage scenario, recovery path, reference condition and available output checks. These checks can include independent container parsing, sampled WebCodecs decoding and FFmpeg decode results. The evidence page also records limitations, including self-reference tests and audio/video endpoint differences.</p>
 <p>Read the <a href="/recovery-evidence/">recovery evidence and methodology</a>, the <a href="/compatibility/">tested compatibility matrix</a> and <a href="/how-it-works/">the step-by-step repair process</a>.</p>
 
@@ -871,7 +871,7 @@ def render_page(path: str, page: dict) -> str:
     <p class="hero-lead">{escape(page['lead'])}</p>
     <div class="trust-strip"><span>No account or payment</span><span>No daily repair quotas</span><span>Processed locally in your browser</span><span>WebCodecs frame verification</span></div>
     <div id="repair-workspace" class="workspace-shell" aria-label="Unspool browser video repair workspace">
-      <iframe src="/repair/" title="Unspool Browser Video Repair Workspace" class="workspace-frame" allow="cross-origin-isolated" loading="eager"></iframe>
+      <iframe src="/repair/?embed=1" title="Unspool Browser Video Repair Workspace" class="workspace-frame" allow="cross-origin-isolated" loading="eager"></iframe>
     </div>
   </div></section>
   {page['body']}
@@ -903,9 +903,15 @@ def render_page(path: str, page: dict) -> str:
   <meta property="og:title" content="{title}">
   <meta property="og:description" content="{desc}">
   <meta property="og:url" content="{canonical}">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:image" content="{BASE_URL}/assets/unspool-og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Unspool browser-based MP4 and MOV video repair, without uploading the video file">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="{title}">
   <meta name="twitter:description" content="{desc}">
+  <meta name="twitter:image" content="{BASE_URL}/assets/unspool-og.png">
+  <meta name="twitter:image:alt" content="Unspool browser-based MP4 and MOV video repair, without uploading the video file">
   <link rel="icon" href="/assets/unspool-mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/site.css">
   {jsonld_for(path, page)}

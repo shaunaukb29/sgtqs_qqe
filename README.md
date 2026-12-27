@@ -1,21 +1,33 @@
 # Unspool
 
-**AI Video Repair & Recovery**
+**Free browser-based MP4 & MOV video repair**
 
-Unspool is a free, browser-based video repair and recovery product. It is being built around an existing, tested video-repair application. The real repair workflow—not a mock upload widget—is the centre of the product.
+Unspool is a free browser-based tool for diagnosing and attempting supported structural recovery of corrupted or unfinished MP4 and MOV recordings.
 
-## Brand
-- Name: **Unspool**
-- Descriptor: **AI Video Repair & Recovery**
-- Visual identity: deep navy, electric blue and mint green.
-- Logo assets: `brand/unspool-logo.svg` and `brand/unspool-mark.svg`.
+**Live website:** https://unspoolai.vercel.app
 
-## Product principles
-- Preserve original media; work on separate copies.
-- Explain diagnosis, repair strategy, reference requirements and verification limits honestly.
-- Never promise universal recovery or unsupported format/device coverage.
-- Keep the core repair workflow free.
-- Preserve bounded storage/memory, cleanup, safe failure and export behavior.
+## What the product does
 
-## Repository status
-This repository is the new Unspool home. The working application currently lives in the separate Video Fix workspace. See [AGENTS.md](AGENTS.md) for protected-code rules and the required migration sequence.
+The repair workflow runs in the browser. It can diagnose supported MP4/MOV container problems, attempt applicable recovery paths, check output structure and sampled decoding, and export a separate recovered copy. In the tested workflow, the selected video is processed in browser-origin storage rather than uploaded to a remote repair server.
+
+Unspool does **not** currently use an AI model. It does not enhance image quality, upscale, sharpen, denoise, deblur, interpolate frames or generate replacement footage. The explanatory pages about AI video repair searches make this distinction explicit.
+
+Recovery is conditional: browser storage, available memory, codec support and the damage to the source file all matter. There is no service-imposed daily or monthly repair quota, but no claim of unlimited file size or universal recovery is made.
+
+## Repository layout
+
+- `website/build_site.py` — static page generator, metadata, structured data and sitemap.
+- `website/repair/` — browser repair application, including its UI, worker and WebAssembly runtime.
+- `website/assets/` — site styling, brand assets and social preview image.
+- `scripts/test_site_output.py` — generated-page, metadata, routing and asset regression checks.
+- `brand/` — source Unspool logo assets.
+
+## Product and engineering principles
+
+- Preserve the original recording; export recovered output separately.
+- Describe diagnosis, recovery methods, reference requirements and verification limits accurately.
+- Never promise universal recovery, a guaranteed success rate or unsupported device coverage.
+- Keep the core browser repair workflow free.
+- Preserve bounded storage/memory behavior, cleanup and safe failure handling.
+
+See [AGENTS.md](AGENTS.md) for repository-specific contribution and protected-code guidance.

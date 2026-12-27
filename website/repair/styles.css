@@ -111,3 +111,14 @@ a:focus-visible, button:focus-visible, input:focus-visible, .drop-zone:focus-vis
   .hero { padding-top: 1.5rem; }
   .drop-zone { padding: 1.35rem 0.8rem; }
 }
+
+
+/* Hide duplicate mini-site chrome when the repair workspace is embedded on the homepage. */
+html.embed-mode .site-header,
+html.embed-mode .hero,
+html.embed-mode .site-footer {
+  display: none !important;
+}
+html.embed-mode main.container {
+  padding-top: 1.1rem;
+}

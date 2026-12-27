@@ -49,5 +49,6 @@
         }
       ]
     }
-  ]
+  ],
+  "trailingSlash": true
 }
