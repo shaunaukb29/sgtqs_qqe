@@ -12,7 +12,8 @@
 | `/guides/moov-atom-not-found/` | moov atom not found fix | moov atom missing, MP4 moov atom repair, MOV moov atom error | Specific troubleshooting |
 | `/guides/recording-interrupted/` | repair interrupted video recording | unfinished MP4, camera stopped recording, video file not finalised | Troubleshooting |
 | `/guides/reference-video-for-repair/` | video repair reference file | healthy reference video, matching camera reference clip | Method-specific education |
-| `/guides/fragmented-mp4-repair/` | fragmented MP4 repair | fMP4 repair, incomplete MP4 fragments, truncated moof/mdat | Technical niche |\n| `/ai-video-repair/` | AI video repair explained | AI video restoration, AI video enhancement, can AI fix corrupted MP4, AI vs file recovery | Educational comparison; must not imply Unspool uses AI |
+| `/guides/fragmented-mp4-repair/` | fragmented MP4 repair | fMP4 repair, incomplete MP4 fragments, truncated moof/mdat | Technical niche |
+| `/ai-video-repair/` | AI video repair explained | AI video restoration, AI video enhancement, can AI fix corrupted MP4, AI vs file recovery | Educational comparison; must not imply Unspool uses AI |
 
 ## Ownership rules
 
