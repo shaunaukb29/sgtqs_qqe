@@ -1,32 +1,31 @@
-# Unspool SEO launch checklist
+# Unspool SEO launch and quality checklist
 
-## Before public launch
+## Verified in the repository
 
-- [ ] Confirm final domain and canonical hostname.
-- [ ] Use supplied Unspool logo and icon consistently.
-- [ ] Integrate existing repair application without changing protected repair logic.
-- [ ] Verify homepage and repair iframe in supported browsers.
-- [ ] Confirm actual supported formats and repair strategies from tests.
-- [ ] Complete homepage copy and metadata from HOMEPAGE-SEO-BRIEF.md.
-- [ ] Publish only validated high-intent guides from KEYWORD-MAP.md.
-- [ ] Add canonical tags to all indexable pages.
-- [ ] Keep duplicate app-shell route noindex and out of sitemap if applicable.
-- [ ] Generate sitemap from actual published indexable routes.
-- [ ] Add robots.txt without blocking render-critical assets.
-- [ ] Validate structured data against visible content.
-- [ ] Test mobile layout, keyboard access, page speed and Core Web Vitals.
-- [ ] Verify privacy/network claims against production behavior.
-- [ ] Run broken-link, redirect, canonical, robots and sitemap checks.
-- [ ] Confirm production returns HTTP 200 for intended pages.
+- [x] Production hostname and canonical base are set to https://unspoolai.vercel.app.
+- [x] Homepage contains the real browser repair interface, not a mock uploader.
+- [x] Twelve indexable routes are generated as static HTML.
+- [x] Each page has a unique title, description, canonical and one H1.
+- [x] The repair-only /repair/ route is noindex, follow and excluded from the sitemap.
+- [x] Sitemap and robots.txt are generated from the intended routes.
+- [x] Internal links and fragment anchors are checked.
+- [x] Organization, SoftwareApplication, Article and BreadcrumbList structured data are generated from visible page content.
+- [x] Article pages show truthful Unspool project attribution and a substantive-review date.
+- [x] Evidence page links to test scripts, public fixture sources and corpus provenance.
+- [x] Automated tests reject thin indexable pages across all twelve routes.
+- [x] Browser smoke test checks the homepage app, cross-origin isolation, SharedArrayBuffer and responsive overflow.
+- [x] CI passed for the repository page/content checks and browser smoke test on commit f72124a9434d6349f84b2b2b7e903655c1a83f33. A newer run is checking the latest trust/content updates.
 
-## After launch
+## Still required before public launch or search submission
 
-- [ ] Verify domain ownership in Google Search Console.
-- [ ] Submit sitemap once it contains final canonical URLs.
-- [ ] Inspect homepage and key guides with URL Inspection.
-- [ ] Monitor Page Indexing and Crawl Stats separately.
-- [ ] Track impressions, clicks, CTR and average position by page and query.
-- [ ] Avoid repeatedly changing titles, copy or sitemap lastmod to provoke crawling.
-- [ ] Change content only when supported by indexing, query or user-behavior evidence.
+- [ ] Fast-forward the local Antigravity workspace to the latest main commit.
+- [ ] Deploy the approved main commit to the Vercel project using the confirmed project root/build settings.
+- [ ] Verify all 12 production URLs return HTTP 200 and match the canonical hostname.
+- [ ] Verify production COOP/COEP, CSP, WASM MIME, iframe, OPFS and worker behavior.
+- [ ] Repeat production network capture to confirm the selected video payload is not sent to a remote repair server.
+- [ ] Test at least one successful media recovery and one safe failure against the currently deployed build, using the documented fixtures and a preserved original.
+- [ ] Check mobile file selection and actual recovery usability, not just layout.
+- [ ] Verify Search Console ownership and submit the production sitemap once deployment is confirmed.
+- [ ] Use URL Inspection to check the homepage and priority pages; monitor indexing and crawl data over time.
 
-Do not request indexing or announce the SEO launch until the real repair app is integrated, public URLs resolve and production passes the checks above.
+Do not claim pages are indexed or ranking until verified in Search Console. Do not repeatedly change sitemap lastmod or titles to provoke crawling.

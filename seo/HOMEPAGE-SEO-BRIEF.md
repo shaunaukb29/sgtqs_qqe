@@ -1,63 +1,50 @@
-# Unspool homepage SEO brief
+# Unspool homepage SEO and product brief
 
 ## Purpose
 
-The homepage is the primary landing page for people who want to repair a corrupted or unplayable video online. It must place the real repair workspace prominently and explain what it can and cannot do.
+The homepage is the primary landing page for visitors who want to repair an unplayable, corrupted or interrupted MP4/MOV file. The actual repair workspace is the principal experience; explanatory copy supports diagnosis and informed use.
 
-## Draft metadata
+## Current live metadata
 
-- Title: Free Online Video Repair Tool for MP4 & MOV | Unspool
-- Description: Try to repair corrupted or unplayable MP4 and MOV videos online for free. Diagnose the file, attempt a suitable recovery and check the result in your browser.
-- H1: Repair corrupted videos online, for free.
-- Canonical: set only after the production hostname is finalized. Never ship a placeholder canonical.
-- Robots: index, follow for the homepage.
+- **Production hostname:** https://unspoolai.vercel.app
+- **Title:** Free Online Video Repair Tool for MP4 & MOV | Unspool
+- **Description:** Repair supported corrupted MP4 and MOV videos online for free. Diagnose the file, try a suitable recovery and check the result locally in your browser.
+- **H1:** Free online video repair for corrupted MP4 & MOV files.
+- **Canonical:** https://unspoolai.vercel.app/
+- **Robots:** index, follow.
 
-## Recommended page order
+## Current page structure
 
-1. Brand header with logo, concise navigation and a clear path to the repair workspace.
-2. H1 and short explanation of supported MP4/MOV repair experience.
-3. Real repair application prominently integrated. Never substitute a mock uploader.
-4. How it works: select damaged file, diagnose, attempt an available recovery strategy, review verification status and export a separate recovered copy.
-5. Capabilities naming only tested formats and recovery paths.
-6. Reference-video explanation: what it is, when required and how to choose a matching clip.
-7. Verification explanation matching the app's actual statuses.
-8. Limitations: severe data loss, unsupported codecs/containers, missing source data, browser memory/device constraints and cases requiring a matching reference.
-9. Links to genuinely useful repair guides.
-10. FAQ answering practical questions without unnatural keyword repetition.
+1. Unspool header and concise navigation.
+2. Product H1 and copy that tells visitors the actual job: diagnose and attempt structural recovery of supported MP4/MOV damage.
+3. Real repair application embedded directly on the homepage. No mock uploader.
+4. Three-stage workflow: diagnose container structure, choose a supported recovery method, verify sampled frames and export separately.
+5. Problem-oriented links: missing moov, interrupted recording, incomplete fragmented MP4 and reference-video selection.
+6. Recovery-method comparison and explicit limitations.
+7. Privacy explanation that distinguishes the selected video payload from website assets downloaded by the browser.
+8. Secondary AI-intent guide links with an explicit statement that Unspool does not use AI or enhance footage.
+9. Practical FAQ.
 
-## Draft opening copy
+## Product claims and limitations
 
-Repair corrupted videos online, for free.
+- Free to use: no account, subscription, credits or service-imposed daily/monthly quota.
+- The selected video is processed locally in the browser in the tested workflow; do not imply that the website downloads no assets.
+- The original file is not overwritten; export is separate.
+- Recovery is limited to tested/supported MP4, MOV and fragmented MP4 cases.
+- Some missing-moov cases need a built-in camera profile or matching healthy reference clip.
+- WebCodecs validation is sampled decoding, not full-file validation.
+- Browser storage, memory, hardware and codec support impose practical constraints. Do not promise unlimited file size.
+- Unspool does not use an AI model and does not perform visual enhancement.
 
-Unspool helps you inspect damaged or unplayable MP4 and MOV files and attempt an appropriate recovery in your browser. Choose a video to begin. The tool checks the file, selects an available repair approach and explains what it could verify before you export a separate recovered copy.
+## Technical acceptance criteria
 
-Recovery depends on the type and extent of damage. Some files need a healthy reference recording from the same device and settings. Others may not contain enough usable data to recover.
-
-## Proof required before publication
-
-- Verify exact format/container and codec support in the current application.
-- Confirm homepage controls operate the real application.
-- Verify original inputs remain unchanged.
-- Confirm production browser-local processing and network requests before making privacy claims.
-- Confirm how every verification status is calculated.
-- Test a successful repair and a safe failure.
-- Confirm cancellation, cleanup, memory limits and export behavior.
-- State mobile limitations accurately.
-
-## Structured data
-
-Use WebApplication or SoftwareApplication only when the page visibly describes the real application. Include only verified name, URL, platform/browser requirements and application category. Add Organization only with genuine organization details. FAQPage must reflect visible, substantive FAQs and current Google eligibility. Never add fabricated ratings, reviews, offers, prices, testimonials, success percentages, unsupported features or AI claims.
-
-## Technical SEO acceptance criteria
-
-- Homepage returns HTTP 200 and is indexable.
 - One self-referencing canonical on the production hostname.
 - One clear H1 and logical heading hierarchy.
-- Main product explanation and internal links are crawlable HTML.
-- Repair iframe has a descriptive title and does not block homepage indexing.
-- App-only route is noindex, follow if it duplicates the homepage and stays out of sitemap.
-- Preserve required COOP/COEP, CSP, frame and WASM MIME headers.
-- Sitemap includes only canonical, indexable, successful pages.
-- robots.txt does not block CSS, JavaScript, WASM or rendering resources.
-- Open Graph/social metadata uses real logo and final URL.
-- No placeholder URLs, example.com canonicals, broken links or orphan pages.
+- Product copy, links and capability boundaries are crawlable HTML.
+- Real iframe has a descriptive title and does not block homepage indexing.
+- /repair/ remains noindex, follow and excluded from the sitemap.
+- Preserve COOP/COEP, CSP, WASM MIME, worker and same-origin iframe behavior.
+- Sitemap contains only the 12 approved indexable routes.
+- robots.txt allows crawlers to fetch public assets required for rendering.
+- Structured data matches the visible application and publisher identity.
+- No placeholder hostnames, fabricated testimonials, unverified claims or unsupported AI functionality.
