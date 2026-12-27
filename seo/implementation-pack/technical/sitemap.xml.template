@@ -1,12 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>SITE_URL/</loc></url>
-  <url><loc>SITE_URL/how-it-works/</loc></url>
-  <url><loc>SITE_URL/compatibility/</loc></url>
-  <url><loc>SITE_URL/recovery-evidence/</loc></url>
-  <url><loc>SITE_URL/about/</loc></url>
-  <url><loc>SITE_URL/guides/moov-atom-not-found/</loc></url>
-  <url><loc>SITE_URL/guides/recording-interrupted/</loc></url>
-  <url><loc>SITE_URL/guides/reference-video-for-repair/</loc></url>
-  <url><loc>SITE_URL/guides/fragmented-mp4-repair/</loc></url>
+  <url><loc>https://unspoolai.vercel.app/</loc></url>
+  <url><loc>https://unspoolai.vercel.app/how-it-works/</loc></url>
+  <url><loc>https://unspoolai.vercel.app/compatibility/</loc></url>
+  <url><loc>https://unspoolai.vercel.app/recovery-evidence/</loc></url>
+  <url><loc>https://unspoolai.vercel.app/about/</loc></url>
+  <url><loc>https://unspoolai.vercel.app/guides/moov-atom-not-found/</loc></url>
+  <url><loc>https://unspoolai.vercel.app/guides/recording-interrupted/</loc></url>
+  <url><loc>https://unspoolai.vercel.app/guides/reference-video-for-repair/</loc></url>
+  <url><loc>https://unspoolai.vercel.app/guides/fragmented-mp4-repair/</loc></url>
+  <url><loc>https://unspoolai.vercel.app/ai-video-repair/</loc></url>
+  <url><loc>https://unspoolai.vercel.app/ai-corrupted-video-repair/</loc></url>
+  <url><loc>https://unspoolai.vercel.app/free-ai-video-repair-online/</loc></url>
 </urlset>
