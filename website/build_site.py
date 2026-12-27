@@ -295,7 +295,7 @@ PAGES: dict[str, dict] = {
 <p>Even a successful structural repair cannot recreate encoded footage that was never written, deleted or overwritten. AI-generated frames may look plausible, but they are not a recovery of the original recording.</p>
 
 <h2>Where Unspool fits</h2>
-<p>Unspool is a free browser-based MP4 and MOV structural-recovery tool. It uses deterministic Rust and WebAssembly logic rather than an AI model. The workflow diagnoses the file, attempts a supported recovery method, checks the output with container parsing and sampled WebCodecs decoding, then saves a separate recovered copy.</p>
+<p>Unspool is a free browser-based MP4 and MOV structural-recovery tool. Unspool does not use AI: its recovery engine uses deterministic Rust and WebAssembly logic, not a machine-learning model. The workflow diagnoses the file, attempts a supported recovery method, checks the output with container parsing and sampled WebCodecs decoding, then saves a separate recovered copy.</p>
 <ul>
   <li><strong>Truncated MP4 or MOV:</strong> attempts a remux when the existing index can be used to preserve complete media samples.</li>
   <li><strong>Truncated fragmented MP4:</strong> can trim an incomplete trailing fragment while retaining complete preceding fragments.</li>
