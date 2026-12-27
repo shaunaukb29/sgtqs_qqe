@@ -377,7 +377,7 @@ PAGES: dict[str, dict] = {
 
     "/guides/recording-interrupted/": {
         "title": "Interrupted Video Recording: Recover an Unfinished MP4 or MOV",
-        "description": "What to do when a camera, phone or dashcam stops recording early. Protect the original, identify unfinished MP4/MOV structure and choose a suitable recovery path.",
+        "description": "What to do when a camera, phone or dashcam stops recording. Protect the original, diagnose unfinished MP4/MOV structure and choose a suitable recovery path.",
         "h1": "How to recover a video recording that was interrupted",
         "lead": "A battery failure, full memory card, app crash or sudden power loss can leave a recording unfinished. Preserve the original before testing whether its surviving MP4/MOV data can be recovered.",
         "type": "article",
@@ -564,7 +564,7 @@ PAGES: dict[str, dict] = {
     },
 
     "/ai-video-repair/": {
-        "title": "AI Video Repair: Fix Visual Problems or a Corrupted MP4? | Unspool",
+        "title": "AI Video Repair: Can It Fix a Corrupted MP4 or MOV? | Unspool",
         "description": "Understand what AI video repair means, when visual enhancement helps, and when a damaged MP4 or MOV needs structural file recovery instead.",
         "h1": "AI video repair: understand what needs fixing first",
         "lead": "The phrase “AI video repair” can describe visual restoration or file recovery. They solve different problems. This guide helps you choose the right approach before you risk changing an important recording.",
@@ -633,7 +633,7 @@ PAGES: dict[str, dict] = {
 """,
     },
     "/ai-corrupted-video-repair/": {
-        "title": "AI Corrupted Video Repair: What Actually Fixes MP4 & MOV? | Unspool",
+        "title": "AI Corrupted Video Repair: What Fixes MP4/MOV? | Unspool",
         "description": "Learn how to diagnose a corrupted MP4 or MOV, what recovery methods can fix, when a reference clip is needed, and where AI enhancement falls short.",
         "h1": "AI corrupted video repair: what actually fixes a damaged MP4 or MOV?",
         "lead": "When an MP4 or MOV will not open, the problem may be inside the file container rather than the picture. Identify the failure before choosing a repair method or an AI enhancement tool.",
@@ -701,7 +701,7 @@ PAGES: dict[str, dict] = {
 """,
     },
     "/free-ai-video-repair-online/": {
-        "title": "Free AI Video Repair Online? Compare Free MP4/MOV Recovery | Unspool",
+        "title": "Free AI Video Repair Online? MP4/MOV Recovery | Unspool",
         "description": "Searching for free AI video repair online? Compare enhancement and file recovery, check export limits, and see what Unspool offers for damaged MP4/MOV files.",
         "h1": "Free AI video repair online: compare enhancement with file recovery",
         "lead": "Before uploading a video, check whether “free” means full repair and export or only a short preview. Also make sure the tool solves your problem: visual enhancement and corrupted-file recovery are not the same.",
