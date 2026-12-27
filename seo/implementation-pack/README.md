@@ -8,11 +8,11 @@ This is the Unspool SEO/content implementation pack. It contains publish-ready d
 
 ## What it is not
 
-This pack is a set of content and implementation source materials. It does not, by itself, mean that the website HTML has been integrated, deployed, crawled or indexed. The production hostname must be confirmed before canonical URLs, sitemap URLs, Open Graph URLs and absolute structured-data URLs are generated.
+This pack is a set of content and implementation source materials. It does not, by itself, mean that the website HTML has been integrated, deployed, crawled or indexed. The confirmed production hostname is `https://unspoolai.vercel.app`; use it for canonical URLs, sitemap URLs, Open Graph URLs and absolute structured-data URLs.
 
 ## File map
 
-- `pages/homepage.md` — main commercial landing page copy.
+- `pages/homepage.md` — main commercial landing page copy.\n- `pages/ai-video-repair.md` — educational page distinguishing AI visual restoration from structural MP4/MOV recovery.
 - `pages/how-it-works.md` — technical product explanation.
 - `pages/compatibility.md` — tested containers, codecs and recovery methods.
 - `pages/recovery-evidence.md` — selected benchmark and device evidence.
@@ -29,7 +29,7 @@ This pack is a set of content and implementation source materials. It does not, 
 
 1. Keep the current real repair workflow as the homepage's primary product experience. Do not replace it with a mock uploader or a new iframe unless the existing architecture already uses that approach.
 2. Preserve all existing application code and assets. Only the marketing copy, page metadata, navigation, structured data and SEO plumbing should change.
-3. Configure the final production domain before emitting canonicals, sitemap URLs, Open Graph URLs or JSON-LD URLs. Do not ship the literal `SITE_URL` token or the temporary `sgtqs-qqe.vercel.app` host as a canonical unless it is deliberately selected as production.
+3. Use `https://unspoolai.vercel.app` as the production domain for canonicals, sitemap URLs, Open Graph URLs and JSON-LD URLs. Do not ship the literal `SITE_URL` token or the obsolete `sgtqs-qqe.vercel.app` host as a canonical.
 4. Keep the app-only route non-indexable only if it duplicates the homepage and has no independent search value. Never noindex the actual homepage/tool experience.
 5. Do not make AI/ML claims: the repair engine is deterministic and contains no machine-learning model, neural network or LLM.
 6. Maintain the distinction between sampled browser verification and full-file validation.
