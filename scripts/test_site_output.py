@@ -133,8 +133,16 @@ def main() -> int:
         assert audit.h1_count == 1, f"Expected one H1 on {route}, got {audit.h1_count}"
         assert "".join(audit.h1_text).strip(), f"Empty H1 on {route}"
         assert audit.jsonld, f"Missing JSON-LD on {route}"
-        for block in audit.jsonld:
-            json.loads(block)
+        parsed_schema = [json.loads(block) for block in audit.jsonld]
+        if route != "/":
+            assert audit.meta.get("author") == ["Unspool project"], f"Missing author attribution on {route}"
+            page_html = path.read_text(encoding="utf-8")
+            assert 'class="article-meta"' in page_html, f"Missing visible editorial attribution on {route}"
+            article_nodes = [node for payload in parsed_schema for node in payload.get("@graph", []) if node.get("@type") == "Article"]
+            assert len(article_nodes) == 1, f"Expected one Article schema node on {route}"
+            article = article_nodes[0]
+            assert article.get("author", {}).get("name") == "Unspool project", f"Missing Article author on {route}"
+            assert article.get("dateModified") == "2026-12-28", f"Missing substantive review date on {route}"
 
     all_html = list(DIST.rglob("*.html"))
     parsed_by_path = {path.resolve(): parse_html(path) for path in all_html}
@@ -163,6 +171,15 @@ def main() -> int:
                     f"Broken anchor in {source_path.relative_to(DIST)}: {target}"
                 )
 
+    # Reject thin indexable pages across the whole site, not only the AI-intent cluster.
+    for route in ROUTES:
+        page_html = document_path(route).read_text(encoding="utf-8")
+        content_html = re.sub(r"(?is)<script\b.*?</script>|<style\b.*?</style>|<nav\b.*?</nav>|<footer\b.*?</footer>", " ", page_html)
+        visible_text = unescape(re.sub(r"<[^>]+>", " ", content_html))
+        word_count = len(re.findall(r"\b[\w'-]+\b", visible_text))
+        minimum_words = 600 if route == "/" else 450
+        assert word_count >= minimum_words, f"Thin indexable page: {route} ({word_count} words; expected at least {minimum_words})"
+
     # Keep the three AI-query landing pages useful, distinct and explicit about product scope.
     intent_pages = {
         "/ai-video-repair/": ("visual enhancement", "structural recovery", "does not use ai"),
@@ -177,6 +194,8 @@ def main() -> int:
         assert len(re.findall(r"<h2\b", page_html, flags=re.IGNORECASE)) >= 5, f"Missing useful sections on {route}"
         for phrase in required_phrases:
             assert phrase in visible, f"Missing intent/scope phrase on {route}: {phrase}"
+        internal_links = re.findall(r'href="/[^"]+"', page_html)
+        assert len(internal_links) >= 3, f"AI-intent page is not sufficiently connected internally: {route}"
 
     sitemap = ET.parse(DIST / "sitemap.xml").getroot()
     sitemap_urls = [node.text for node in sitemap.findall("sm:url/sm:loc", NS)]
