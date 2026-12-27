@@ -7,7 +7,7 @@
 - Compatibility → `/compatibility/`
 - Recovery Evidence → `/recovery-evidence/`
 - About → `/about/`
-- AI Video Repair Guide → `/ai-video-repair/` (footer or resource navigation; not a primary tool CTA)
+- AI Video Repair Guide → `/ai-video-repair/` (resource navigation)\n- AI Corrupted Video Repair → `/ai-corrupted-video-repair/` (resource navigation)\n- Free AI Video Repair Online → `/free-ai-video-repair-online/` (resource navigation)
 
 ## Link relationships
 
@@ -22,7 +22,7 @@
 | Interrupted recording guide | Moov guide, fragmented MP4 guide, reference guide, home/tool |
 | Reference guide | Compatibility, evidence, moov guide, home/tool |
 | Fragmented MP4 guide | How it works, compatibility, evidence, home/tool |
-| AI video repair guide | Home/tool, how it works, compatibility |
+| AI video repair guide | AI corrupted video repair guide, free online repair guide, home/tool |\n| AI corrupted video repair guide | Moov atom guide, reference guide, compatibility, home/tool |\n| Free AI video repair online guide | AI corrupted video repair guide, homepage/tool, privacy/local-processing explanation |
 
 ## Rules
 
@@ -30,6 +30,6 @@
 - Every indexable page must be reachable from navigation, a hub page or a contextual link; no orphan pages.
 - The homepage should have the strongest internal-link prominence because it owns the broad transactional term.
 - The evidence page should link to specific guides where the method or source is explained.
-- The AI video repair explainer should link to the homepage only for file-level corruption intent; it must not present Unspool as an AI enhancer.
+- The AI-intent pages must distinguish visual enhancement from structural file recovery and must never present Unspool as an AI enhancer. Use contextual cross-links between the three pages only where the reader's next question naturally follows.
 - Avoid sitewide keyword-stuffed footer links. Keep footer links for utility/navigation pages.
 - External references should point to primary technical documentation or original public media provenance only. Do not expose internal development workspaces or unrelated project infrastructure.
