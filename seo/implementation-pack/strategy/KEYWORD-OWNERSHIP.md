@@ -30,6 +30,7 @@
 2. Moov atom and interrupted-recording guides: clear problem-specific utility.
 3. Reference-video guide: genuine differentiating expertise.
 4. Evidence and compatibility pages: original proof supporting commercial trust.
-5. Fragmented MP4 guide: technical niche with direct test evidence.\n6. AI video repair explainer: secondary educational acquisition page; keep it distinct from the homepage's transactional repair intent.
+5. Fragmented MP4 guide: technical niche with direct test evidence.
+6. AI video repair explainer: secondary educational acquisition page; keep it distinct from the homepage's transactional repair intent.
 
 Search volume and difficulty are not established in the supplied materials. Do not add invented metrics.
