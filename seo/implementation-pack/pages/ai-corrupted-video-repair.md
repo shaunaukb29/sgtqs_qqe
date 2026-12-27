@@ -63,7 +63,7 @@ Unspool does **not** use AI. Its recovery engine uses deterministic Rust/WebAsse
 
 [Try the free MP4 and MOV video repair tool](/)
 
-For a specific missing-index error, read [how to fix “moov atom not found”](/guides/moov-atom-not-found/). To understand reference clips, see [how to choose a reference video](/guides/reference-video-for-repair/).
+For a broader explanation of AI repair claims, read [AI video repair: what AI can and cannot fix](/ai-video-repair/). If you're comparing free online services, see [free AI video repair online](/free-ai-video-repair-online/). For a specific missing-index error, read [how to fix “moov atom not found”](/guides/moov-atom-not-found/). To understand reference clips, see [how to choose a reference video](/guides/reference-video-for-repair/).
 
 ## Frequently asked questions
 
