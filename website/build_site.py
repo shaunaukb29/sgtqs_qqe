@@ -428,41 +428,127 @@ PAGES: dict[str, dict] = {
     },
 
     "/guides/reference-video-for-repair/": {
-        "title": "How to Choose a Reference Video for MP4 & MOV Repair",
-        "description": "Learn how to choose a healthy reference video for MP4 or MOV repair. Match camera, resolution, frame rate, codec, bit depth, HDR and audio settings.",
-        "h1": "How to choose a reference video for MP4 and MOV repair",
-        "lead": "A reference clip supplies container and codec structure when a damaged recording is missing its <code>moov</code> index — it does not donate missing footage.",
+        "title": "Video Repair Reference File: How to Choose a Matching Clip",
+        "description": "Choose a healthy reference video for MP4/MOV missing-moov recovery. Match camera, resolution, frame rate, codec, bit depth, HDR and audio settings.",
+        "h1": "How to choose a reference video for MP4 or MOV repair",
+        "lead": "A reference video is a healthy recording used to supply compatible track and codec information when a damaged file has lost its movie index. Matching the original recording settings matters more than matching the filename or extension.",
         "type": "article",
-        "crumb": "Reference video guide",
+        "crumb": "Reference video for repair",
         "body": """
-<h2>What must match</h2>
+<h2>What is a reference video used for?</h2>
+<p>Some damaged MP4/MOV files still contain encoded video and audio samples, but no usable <code>moov</code> atom describing their tracks. Reconstructing the missing metadata can require codec configuration, dimensions, timing and track-layout information that is no longer available in the damaged file.</p>
+<p>A healthy reference recording can provide compatible structural information. It is not a replacement for the damaged clip, and it does not supply missing scenes or encoded frames. The goal is to rebuild enough of the container description to interpret media data that already exists. Apple's <a href="https://developer.apple.com/documentation/quicktime-file-format/movie_atoms">QuickTime format documentation</a> describes the metadata held by the movie atom.</p>
+
+<h2>What should match between the damaged file and the reference?</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Setting</th><th>Why it matters</th><th>Best practice</th></tr></thead>
+  <tbody>
+    <tr><td>Camera/device and recording mode</td><td>Different models or modes can write different track layouts and codec parameters.</td><td>Use the same physical camera when possible, and the same recording mode.</td></tr>
+    <tr><td>Resolution and orientation</td><td>Dimensions and track metadata must describe the actual stream.</td><td>Match width, height and orientation; do not assume two “4K” modes are identical.</td></tr>
+    <tr><td>Frame rate</td><td>Timing tables and sample durations depend on recording cadence.</td><td>Match the selected frame-rate setting, including high-frame-rate or variable modes where relevant.</td></tr>
+    <tr><td>Video codec and profile</td><td>H.264, HEVC and their profiles use different codec configuration records.</td><td>Use the same codec, profile and bit depth, not merely the same file extension.</td></tr>
+    <tr><td>HDR and colour mode</td><td>10-bit/HDR modes can have different codec and colour metadata from standard dynamic-range recording.</td><td>Match HDR/SDR, bit depth and the camera's colour setting.</td></tr>
+    <tr><td>Audio configuration</td><td>Audio codec, channel count and sample rate affect the audio track description.</td><td>Keep the same audio settings and external-microphone configuration.</td></tr>
+  </tbody>
+</table></div>
+
+<h2>How to make a suitable reference clip</h2>
+<ol>
+  <li>Use the same camera that created the damaged recording whenever possible.</li>
+  <li>Set the same resolution, frame rate, codec, bit depth, HDR mode and audio options.</li>
+  <li>Record a short normal clip and stop recording cleanly so the file is fully finalised.</li>
+  <li>Copy the sample without editing, trimming, transcoding or exporting it through an editor.</li>
+  <li>Play the reference to confirm it is healthy, and keep it separate from the damaged source.</li>
+</ol>
+<p>An adjacent recording from the same session can be especially useful when the settings have not changed. If the camera was switched from 25 fps to 50 fps, H.264 to HEVC, SDR to HDR or internal to a different audio setup, a clip from the wrong mode may not be a good match.</p>
+
+<h2>What should not be used as a reference?</h2>
 <ul>
-  <li><strong>Same camera or device model</strong> (same encoder firmware family where possible).</li>
-  <li><strong>Resolution &amp; frame rate</strong> (e.g., 1920×1080 at 30 fps vs. 60 fps).</li>
-  <li><strong>Codec, profile &amp; bit depth / HDR mode</strong> (e.g., H.264 vs. HEVC Main 10 HDR).</li>
-  <li><strong>Audio format &amp; sample rate</strong> (e.g., AAC 48 kHz vs. PCM S16LE).</li>
+  <li><strong>A different camera model:</strong> even two cameras from the same manufacturer can have different track and codec configurations.</li>
+  <li><strong>A re-encoded export:</strong> editing software or a social platform may rewrite codec settings, audio tracks, time bases and metadata.</li>
+  <li><strong>A clip with different settings:</strong> matching only the extension or resolution is not enough.</li>
+  <li><strong>The damaged recording itself:</strong> a truncated or incomplete file cannot serve as a healthy donor for the missing information it lacks.</li>
+  <li><strong>A file that does not play:</strong> first confirm the reference is complete and readable.</li>
 </ul>
-<h2>What to avoid</h2>
-<p>Do not use an edited, exported, trimmed, or messaging-app-compressed clip as your reference — re-encoding alters the container and sample tables. Never record a new reference clip onto the damaged memory card.</p>
-<div class="cta-band"><div><h2>Ready with a matching reference?</h2><p>Load both your damaged copy and healthy reference inside Unspool.</p></div><a class="btn" href="/#repair-workspace">Open Repair Tool</a></div>
+
+<h2>How Unspool uses reference candidates</h2>
+<p>Unspool tries a matching built-in profile before asking for a user-supplied reference where that profile path is available. If no profile matches, selected missing-<code>moov</code> cases can use a healthy compatible reference. The current interface allows up to three candidate reference files to be selected so local matching can assess them. Supplying several unrelated clips does not make an incompatible camera mode compatible.</p>
+<p>Reference matching runs locally in the browser in the tested workflow. The reference file is used as structural guidance; it does not replace the damaged video content. Read the <a href="/guides/moov-atom-not-found/">missing-moov guide</a> to understand when this method is relevant and the <a href="/recovery-evidence/">test evidence</a> to see which configurations have actually been exercised.</p>
+
+<h2>Troubleshooting a reference mismatch</h2>
+<p>If the app reports no suitable candidate, check the exact camera mode, codec, frame rate, bit depth and audio settings. Look for an untouched original recording from the same session. Avoid repeatedly trying random files because a large collection of mismatched references does not improve the underlying evidence.</p>
+<p>If the damaged file is a truncated recording whose movie metadata is still present, it may not need a reference at all. The diagnostic result should determine whether the appropriate path is a remux, fragment trim or missing-index reconstruction.</p>
+
+<div class="cta-band"><div><h2>Have a healthy matching recording?</h2><p>Run diagnosis first; the workspace will indicate whether a reference is needed.</p></div><a class="btn" href="/#repair-workspace">Open Unspool</a></div>
+
+<h2>Frequently asked questions</h2>
+<div class="faq-list">
+  <details><summary>Can I use a reference from another camera?</summary><p>Only when its track and codec configuration is genuinely compatible, which cannot be assumed from the brand or extension. The same camera and same recording mode is the safer starting point.</p></details>
+  <details><summary>Does a reference video restore missing footage?</summary><p>No. It supplies structural information. The original encoded picture and sound samples must still exist in the damaged file to be recovered.</p></details>
+  <details><summary>Should I edit or convert the reference clip first?</summary><p>No. Use a healthy, unedited recording. Transcoding or editing may change codec configuration, timing, tracks or metadata.</p></details>
+  <details><summary>Does every missing-moov repair need a reference?</summary><p>No. Some supported files match built-in profiles. Other cases require a compatible healthy reference. The diagnosis and workflow indicate which route is available.</p></details>
+</div>
 """,
     },
+
     "/guides/fragmented-mp4-repair/": {
-        "title": "Fragmented MP4 Repair: Recover an Incomplete fMP4 Recording",
-        "description": "Understand fragmented MP4 files and how supported recovery can preserve complete fragments when an fMP4 recording is truncated.",
-        "h1": "Fragmented MP4 repair: what happens when an fMP4 file is incomplete?",
-        "lead": "Fragmented MP4 (fMP4) stores sample tables across repeated <code>moof</code> + <code>mdat</code> pairs rather than solely inside <code>moov</code>.",
+        "title": "Fragmented MP4 Repair: Recover an Incomplete fMP4 Video",
+        "description": "Understand fragmented MP4 structure, what happens when recording stops mid-fragment, how trimming can preserve complete segments and what may be lost.",
+        "h1": "Fragmented MP4 repair: recover an incomplete fMP4 recording",
+        "lead": "Fragmented MP4 stores media in repeated movie-fragment and media-data sections. If recording or transfer stops during a fragment, earlier complete fragments may still be recoverable even though the final portion is incomplete.",
         "type": "article",
         "crumb": "Fragmented MP4 repair",
         "body": """
-<h2>Why standard remux tools fail on fMP4</h2>
-<p>In a classic MP4, <code>moov</code> lists every sample offset. In an fMP4, <code>moov</code> is only a small initialization header and the sample tables live inside each <code>moof</code> box. A naive <code>remux</code> sees zero samples in <code>moov</code> and aborts.</p>
-<h2>How Unspool recovers truncated fMP4</h2>
-<p>Unspool identifies complete fragments via <code>fragment::plan_trim</code>, turns stale <code>mehd</code> duration metadata into <code>free</code> space, caps track durations, and discards the incomplete trailing fragment and stale <code>mfra</code> box — with no reference clip required.</p>
-<div class="callout"><p><strong>Known limitation:</strong> in tested truncated fMP4 cases (SampleFiles and YouTube-transcoded DJI Neo footage), trimming at the incomplete final <code>mdat</code> left approximately <strong>0.9–2.1 seconds</strong> of trailing video without audio. Initial and mid-stream A/V sync remained intact.</p></div>
-<div class="cta-band"><div><h2>Test a truncated fMP4 locally</h2><p>Check whether complete preceding fragments can be preserved.</p></div><a class="btn" href="/#repair-workspace">Open Repair Tool</a></div>
+<h2>What is a fragmented MP4?</h2>
+<p>A conventional MP4 commonly uses movie metadata to describe tracks and sample locations in the file. A fragmented MP4 (often written fMP4) divides media into a sequence of fragments. A typical fragment contains a <code>moof</code> movie-fragment box with information about following media samples and an <code>mdat</code> box carrying the sample bytes.</p>
+<p>This layout is useful for streaming and recording workflows because media can be written and consumed in chunks. It also means an interruption can affect only the final fragment rather than destroying every earlier segment. The exact layout depends on the file's muxing and recording implementation.</p>
+
+<h2>Why does an incomplete fragment make a file hard to play?</h2>
+<p>If a camera, recorder or transfer process stops in the middle of a fragment, the final <code>moof</code> may describe data that is not fully present in the corresponding <code>mdat</code>. A parser may reject the file or fail when it reaches the incomplete tail. Some players stop at the damaged point; others may refuse the entire recording.</p>
+<p>This differs from the classic “moov atom not found” case. A fragmented recording can contain many complete earlier fragment pairs, and recovery may be possible by retaining those complete sections and excluding the unfinished end.</p>
+
+<h2>Why a simple remux may not be enough</h2>
+<p>A remux tool needs to understand the file's actual container and sample references. Treating every MP4 as one flat collection of samples can fail when media is organised as a sequence of fragments with fragment-specific timing and track information. The appropriate approach is fragment-aware: identify complete units, validate the relationship between fragment metadata and media bytes, and avoid carrying an incomplete trailing fragment into the output.</p>
+
+<h2>How Unspool handles supported truncated fMP4 files</h2>
+<p>Unspool has a fragment-trimming recovery path for supported fragmented MP4 cases. It inspects the fragment structure, retains complete preceding fragments and trims at the last usable boundary when the trailing fragment is incomplete. This is structural recovery; it does not reconstruct sample data that was only partially written.</p>
+<p>In one public fixture test, a 2.82 MB fragmented MP4 was truncated near its final media data. The documented recovery retained two fragments, eight WebCodecs frames were sampled, and FFmpeg returned <code>rc=0</code>. The resulting file had about 0.889 seconds of trailing video without matching audio. A separate 46.08 MB YouTube-transcoded DJI Neo-labelled fixture, truncated at 80%, retained 51 fragments and had 12 sampled WebCodecs frames; FFmpeg returned <code>rc=0</code>, with about 2.068 seconds of trailing video without matching audio. The latter is a transcode, not an original DJI camera file.</p>
+<p>These are specific examples, not proof that every fragmented MP4, camera or truncation point is supported. See the <a href="/recovery-evidence/">full recovery evidence and test classification</a>.</p>
+
+<h2>What can be lost when an incomplete fragment is trimmed?</h2>
+<ul>
+  <li>The incomplete final video fragment may be omitted, so the recovered duration can be shorter than expected.</li>
+  <li>Audio and video may end at slightly different points if the last complete audio and video samples do not align.</li>
+  <li>Metadata or auxiliary tracks that are not preserved by a particular recovery path may be absent from the output.</li>
+  <li>Bytes inside a partially written sample cannot be made complete by changing container metadata.</li>
+</ul>
+<p>For these reasons, do not treat a successful export as a guarantee of seamless playback. Check the end of the video, listen for audio cut-off, seek to multiple places and compare the result with another copy if one exists.</p>
+
+<h2>How to diagnose an incomplete fMP4 recording</h2>
+<ol>
+  <li>Make a separate copy of the recording and keep the original untouched.</li>
+  <li>Check whether the file size is stable and whether copying from the storage device completed without errors.</li>
+  <li>Select the copy in the <a href="/#repair-workspace">Unspool repair workspace</a>.</li>
+  <li>Read the diagnosis and confirm that a fragmented MP4 recovery path is offered. A filename ending in <code>.mp4</code> alone does not prove that the file is fragmented.</li>
+  <li>Attempt recovery and review the reported verification status before exporting a separate output.</li>
+  <li>Play the output in a compatible player, test the beginning, middle and end, and check audio/video continuity.</li>
+</ol>
+
+<h2>How this differs from missing-moov recovery</h2>
+<p>A missing-<code>moov</code> file may need metadata reconstruction using a built-in camera profile or a compatible reference recording. A truncated fragmented MP4 may instead have many complete fragments already present and need its incomplete trailing segment removed. These are separate container situations and should not be grouped under one generic “MP4 repair” claim. Read the <a href="/guides/moov-atom-not-found/">missing-moov guide</a> and the <a href="/guides/reference-video-for-repair/">reference video guide</a> for the other path.</p>
+
+<div class="cta-band"><div><h2>Check whether your MP4 has a supported fragment-recovery path</h2><p>Run diagnosis locally before attempting a repair.</p></div><a class="btn" href="/#repair-workspace">Diagnose a video</a></div>
+
+<h2>Frequently asked questions</h2>
+<div class="faq-list">
+  <details><summary>Is every MP4 a fragmented MP4?</summary><p>No. MP4 is a container family; files may use conventional sample tables or fragmented structures. The internal boxes, not the extension, determine which workflow is relevant.</p></details>
+  <details><summary>Can fragmented MP4 repair restore the missing final seconds?</summary><p>It can preserve complete fragments that remain. It cannot reconstruct media bytes that were never fully written, so the recovered clip may be shorter.</p></details>
+  <details><summary>Will audio and video stay perfectly in sync?</summary><p>Not guaranteed. A partial trailing fragment or different audio/video sample endpoints can create a small end-of-file difference. Check the output before relying on it.</p></details>
+  <details><summary>Does Unspool need a reference video for fMP4 trimming?</summary><p>The documented fragment-trimming path does not require a reference clip. Reference-assisted recovery is a separate workflow for selected missing-index cases.</p></details>
+</div>
 """,
     },
+
     "/ai-video-repair/": {
         "title": "AI Video Repair: Fix Visual Problems or a Corrupted MP4? | Unspool",
         "description": "Understand what AI video repair means, when visual enhancement helps, and when a damaged MP4 or MOV needs structural file recovery instead.",
