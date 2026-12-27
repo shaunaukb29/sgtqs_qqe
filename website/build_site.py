@@ -862,6 +862,7 @@ def render_page(path: str, page: dict) -> str:
     canonical = BASE_URL + path
     title = escape(page["title"])
     desc = escape(page["description"])
+    verification_meta = '<meta name="google-site-verification" content="FwgoslkSBMbkNewUtM7tPOcwkoz7EQWKFT5BbkfiUBA">' if path == "/" else ""
     if page["type"] == "home":
         main = f"""<main id="main">
   <section class="hero"><div class="wrap">
@@ -891,6 +892,7 @@ def render_page(path: str, page: dict) -> str:
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  {verification_meta}
   <title>{title}</title>
   <meta name="description" content="{desc}">
   <meta name="author" content="Unspool project">
