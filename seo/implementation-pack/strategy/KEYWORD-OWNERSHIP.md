@@ -12,7 +12,7 @@
 | `/guides/moov-atom-not-found/` | moov atom not found fix | moov atom missing, MP4 moov atom repair, MOV moov atom error | Specific troubleshooting |
 | `/guides/recording-interrupted/` | repair interrupted video recording | unfinished MP4, camera stopped recording, video file not finalised | Troubleshooting |
 | `/guides/reference-video-for-repair/` | video repair reference file | healthy reference video, matching camera reference clip | Method-specific education |
-| `/guides/fragmented-mp4-repair/` | fragmented MP4 repair | fMP4 repair, incomplete MP4 fragments, truncated moof/mdat | Technical niche |
+| `/guides/fragmented-mp4-repair/` | fragmented MP4 repair | fMP4 repair, incomplete MP4 fragments, truncated moof/mdat | Technical niche |\n| `/ai-video-repair/` | AI video repair explained | AI video restoration, AI video enhancement, can AI fix corrupted MP4, AI vs file recovery | Educational comparison; must not imply Unspool uses AI |
 
 ## Ownership rules
 
@@ -21,7 +21,7 @@
 - `/recovery-evidence/` owns test and benchmark searches; do not force commercial keywords into its title.
 - `/compatibility/` owns tested format/configuration queries; it must not become a broad model-name directory.
 - Do not create separate Canon, GoPro, DJI, iPhone, dashcam or drone landing pages until there is enough source-original test evidence and unique guidance for each.
-- Do not target “AI video repair” with product claims. The engine contains no ML model, neural network or LLM. Do not use AI in page titles, H1s, metadata, structured data or feature copy.
+- `/ai-video-repair/` owns the AI-related informational/comparison intent. Explain visual AI restoration versus structural MP4/MOV recovery, then route file-corruption intent to the actual tool. Do not imply Unspool uses AI: the engine contains no ML model, neural network or LLM. Never label the repair engine or its features as AI-powered.
 - Do not create separate MOV and MP4 pages that merely repeat the same advice. Publish only when the page provides distinct, technically accurate guidance.
 
 ## Priority
@@ -30,6 +30,6 @@
 2. Moov atom and interrupted-recording guides: clear problem-specific utility.
 3. Reference-video guide: genuine differentiating expertise.
 4. Evidence and compatibility pages: original proof supporting commercial trust.
-5. Fragmented MP4 guide: technical niche with direct test evidence.
+5. Fragmented MP4 guide: technical niche with direct test evidence.\n6. AI video repair explainer: secondary educational acquisition page; keep it distinct from the homepage's transactional repair intent.
 
 Search volume and difficulty are not established in the supplied materials. Do not add invented metrics.
