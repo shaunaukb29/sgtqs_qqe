@@ -1,0 +1,33 @@
+# OS and editors
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Dependencies and build output
+node_modules/
+dist/
+build/
+.next/
+.vercel/
+coverage/
+.cache/
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Logs and temporary files
+*.log
+.tmp/
+
+# Large media/test corpus
+*.mp4
+*.mov
+*.m4v
+*.mkv
+*.avi
+*.webm

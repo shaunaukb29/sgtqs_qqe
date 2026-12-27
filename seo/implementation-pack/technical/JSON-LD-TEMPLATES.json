@@ -1,0 +1,57 @@
+{
+  "note": "Replace SITE_URL at build time with the confirmed production origin. Do not ship this token. Do not invent `sameAs` references or contact details.",
+  "homepage": [
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      "name": "Unspool",
+      "url": "SITE_URL/",
+      "description": "Free browser-based MP4, MOV and fragmented MP4 video repair and recovery."
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "Unspool",
+      "url": "SITE_URL/"
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      "name": "Free Online Video Repair for MP4 & MOV | Unspool",
+      "url": "SITE_URL/",
+      "description": "Repair corrupted MP4 and MOV videos online for free. No account, credits or daily repair quotas. Your video is repaired in your browser, not uploaded."
+    }
+  ],
+  "article_page_template": {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "PAGE_HEADLINE",
+    "description": "PAGE_DESCRIPTION",
+    "url": "SITE_URL/PAGE_PATH/",
+    "publisher": {
+      "@type": "Organization",
+      "name": "Unspool",
+      "url": "SITE_URL/"
+    },
+    "datePublished": "ACTUAL_PUBLICATION_DATE",
+    "dateModified": "ACTUAL_SUBSTANTIVE_REVIEW_DATE"
+  },
+  "breadcrumb_template": {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Home",
+        "item": "SITE_URL/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "PAGE_NAME",
+        "item": "SITE_URL/PAGE_PATH/"
+      }
+    ]
+  }
+}

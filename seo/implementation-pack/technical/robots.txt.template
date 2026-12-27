@@ -1,0 +1,4 @@
+# Replace SITE_URL with the confirmed production origin before publishing.
+User-agent: *
+Allow: /
+Sitemap: SITE_URL/sitemap.xml
