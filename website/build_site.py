@@ -21,6 +21,21 @@ NAV = [
     ("/guides/moov-atom-not-found/", "Guides"),
 ]
 
+SITEMAP_GROUPS: dict[str, tuple[str, ...]] = {
+    "core": ("/", "/how-it-works/", "/compatibility/", "/recovery-evidence/", "/about/"),
+    "guides": (
+        "/guides/moov-atom-not-found/",
+        "/guides/recording-interrupted/",
+        "/guides/reference-video-for-repair/",
+        "/guides/fragmented-mp4-repair/",
+    ),
+    "ai": (
+        "/ai-video-repair/",
+        "/ai-corrupted-video-repair/",
+        "/free-ai-video-repair-online/",
+    ),
+}
+
 PAGES: dict[str, dict] = {
     "/": {
         "title": "Free Online Video Repair Tool for MP4 & MOV | Unspool",
@@ -939,22 +954,65 @@ def main() -> None:
         encoding="utf-8",
     )
     (DIST / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {BASE_URL}/sitemap.xml\n", encoding="utf-8")
-    urls = "\n".join(f"  <url><loc>{BASE_URL}{p}</loc><lastmod>{LASTMOD}</lastmod></url>" for p in PAGES)
+    # Split indexable URLs by intent and expose them through a sitemap index.
+    grouped_routes = [route for routes in SITEMAP_GROUPS.values() for route in routes]
+    assert len(grouped_routes) == len(set(grouped_routes)), "A route appears in more than one sitemap group."
+    assert set(grouped_routes) == set(PAGES), "Every indexable page must appear in exactly one sitemap group."
+
+    sitemap_files: list[str] = []
+    for group_name, routes in SITEMAP_GROUPS.items():
+        filename = f"sitemap-{group_name}.xml"
+        sitemap_files.append(filename)
+        entries = "\n".join(
+            f"  <url><loc>{BASE_URL}{route}</loc><lastmod>{LASTMOD}</lastmod></url>"
+            for route in routes
+        )
+        (DIST / filename).write_text(
+            f'<?xml version="1.0" encoding="UTF-8"?>\n'
+            f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+            f'{entries}\n</urlset>\n',
+            encoding="utf-8",
+        )
+
+    sitemap_refs = "\n".join(
+        f"  <sitemap><loc>{BASE_URL}/{filename}</loc><lastmod>{LASTMOD}</lastmod></sitemap>"
+        for filename in sitemap_files
+    )
     (DIST / "sitemap.xml").write_text(
-        f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}\n</urlset>\n',
+        f'<?xml version="1.0" encoding="UTF-8"?>\n'
+        f'<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        f'{sitemap_refs}\n</sitemapindex>\n',
         encoding="utf-8",
     )
 
     # Built-in SEO validation
     titles = [p["title"] for p in PAGES.values()]
     assert len(titles) == len(set(titles)), "Duplicate page title detected!"
-    sm = ET.parse(DIST / "sitemap.xml").getroot()
-    locs = [n.text for n in sm.findall("{http://www.sitemaps.org/schemas/sitemap/0.9}url/{http://www.sitemaps.org/schemas/sitemap/0.9}loc")]
-    assert locs == [BASE_URL + p for p in PAGES], "Sitemap mismatch!"
-    assert not any("/repair" in l for l in locs), "/repair/ must not be in sitemap!"
+    sitemap_ns = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
+    sitemap_index = ET.parse(DIST / "sitemap.xml").getroot()
+    assert sitemap_index.tag == sitemap_ns + "sitemapindex", "sitemap.xml must be a sitemap index."
+    sitemap_locations = [
+        node.text for node in sitemap_index.findall(sitemap_ns + "sitemap/" + sitemap_ns + "loc")
+    ]
+    expected_sitemaps = [BASE_URL + "/sitemap-" + name + ".xml" for name in SITEMAP_GROUPS]
+    assert sitemap_locations == expected_sitemaps, "Sitemap index does not list expected child sitemaps."
+
+    combined_locations: list[str] = []
+    for group_name, routes in SITEMAP_GROUPS.items():
+        child_root = ET.parse(DIST / f"sitemap-{group_name}.xml").getroot()
+        assert child_root.tag == sitemap_ns + "urlset", f"Invalid child sitemap: {group_name}"
+        child_locations = [
+            node.text for node in child_root.findall(sitemap_ns + "url/" + sitemap_ns + "loc")
+        ]
+        assert child_locations == [BASE_URL + route for route in routes], f"Child sitemap mismatch: {group_name}"
+        combined_locations.extend(child_locations)
+
+    assert combined_locations == [BASE_URL + route for route in PAGES], "Child sitemaps do not cover every indexable route."
+    assert len(combined_locations) == len(set(combined_locations)), "Duplicate URL across child sitemaps."
+    assert not any("/repair" in location for location in combined_locations), "/repair/ must not be in sitemap!"
     rep_html = (DIST / "repair" / "index.html").read_text(encoding="utf-8")
     assert "noindex, follow" in rep_html and "example.com" not in rep_html, "/repair/ metadata invalid!"
-    print(f"BUILD_OK: {len(PAGES)} indexable pages, 0 duplicate titles, valid sitemap, /repair/ noindex verified.")
+    print(f"BUILD_OK: {len(PAGES)} indexable pages across {len(SITEMAP_GROUPS)} child sitemaps, 0 duplicate titles, valid sitemap index, /repair/ noindex verified.")
 
 
 if __name__ == "__main__":

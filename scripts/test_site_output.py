@@ -223,9 +223,33 @@ def main() -> int:
         internal_links = re.findall(r'href="/[^"]+"', page_html)
         assert len(internal_links) >= 3, f"AI-intent page is not sufficiently connected internally: {route}"
 
-    sitemap = ET.parse(DIST / "sitemap.xml").getroot()
-    sitemap_urls = [node.text for node in sitemap.findall("sm:url/sm:loc", NS)]
-    assert sitemap_urls == [BASE_URL + route for route in ROUTES], "Sitemap doesn't exactly match the 12 indexable routes."
+    sitemap_index = ET.parse(DIST / "sitemap.xml").getroot()
+    assert sitemap_index.tag == "{http://www.sitemaps.org/schemas/sitemap/0.9}sitemapindex"
+    sitemap_files = [node.text for node in sitemap_index.findall("sm:sitemap/sm:loc", NS)]
+    expected_groups = {
+        "core": ["/", "/how-it-works/", "/compatibility/", "/recovery-evidence/", "/about/"],
+        "guides": [
+            "/guides/moov-atom-not-found/", "/guides/recording-interrupted/",
+            "/guides/reference-video-for-repair/", "/guides/fragmented-mp4-repair/",
+        ],
+        "ai": ["/ai-video-repair/", "/ai-corrupted-video-repair/", "/free-ai-video-repair-online/"],
+    }
+    assert sitemap_files == [
+        f"{BASE_URL}/sitemap-{group}.xml" for group in expected_groups
+    ], "Sitemap index must list exactly core, guides and AI-intent sitemaps."
+
+    combined_sitemap_urls: list[str] = []
+    for group, expected_routes in expected_groups.items():
+        child_path = DIST / f"sitemap-{group}.xml"
+        assert child_path.is_file(), f"Missing {group} sitemap."
+        child = ET.parse(child_path).getroot()
+        assert child.tag == "{http://www.sitemaps.org/schemas/sitemap/0.9}urlset"
+        child_urls = [node.text for node in child.findall("sm:url/sm:loc", NS)]
+        assert child_urls == [BASE_URL + route for route in expected_routes], f"Incorrect routes in {group} sitemap."
+        combined_sitemap_urls.extend(child_urls)
+
+    assert combined_sitemap_urls == [BASE_URL + route for route in ROUTES], "Child sitemaps must cover all 12 indexable routes."
+    assert len(combined_sitemap_urls) == len(set(combined_sitemap_urls)), "A route appears in multiple child sitemaps."
     robots = (DIST / "robots.txt").read_text(encoding="utf-8")
     assert f"Sitemap: {BASE_URL}/sitemap.xml" in robots
     assert "Disallow:" not in robots
@@ -267,7 +291,7 @@ def main() -> int:
         assert any(".wasm" in block["source"] for block in config["headers"])
 
     assert len(ROUTES) == 12
-    print(f"SITE_CHECK_OK: {len(ROUTES)} indexable routes, unique metadata, valid JSON-LD, internal links/assets, sitemap, noindex tool route and WASM/deployment headers.")
+    print(f"SITE_CHECK_OK: {len(ROUTES)} indexable routes across 3 child sitemaps, unique metadata, valid JSON-LD, internal links/assets, sitemap index, noindex tool route and WASM/deployment headers.")
     return 0
 
 
