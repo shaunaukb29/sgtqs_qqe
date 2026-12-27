@@ -792,26 +792,68 @@ def footer() -> str:
 
 def jsonld_for(path: str, page: dict) -> str:
     canonical = BASE_URL + path
+    organization = {
+        "@type": "Organization",
+        "@id": f"{BASE_URL}/#org",
+        "name": "Unspool project",
+        "url": f"{BASE_URL}/about/",
+        "logo": f"{BASE_URL}/assets/unspool-mark.svg",
+        "sameAs": ["https://github.com/shaunaukb29/sgtqs_qqe"],
+    }
+    website = {
+        "@type": "WebSite",
+        "@id": f"{BASE_URL}/#website",
+        "name": "Unspool",
+        "url": f"{BASE_URL}/",
+        "publisher": {"@id": f"{BASE_URL}/#org"},
+    }
+    breadcrumb = {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Home", "item": f"{BASE_URL}/"},
+            {"@type": "ListItem", "position": 2, "name": page.get("crumb", "Home"), "item": canonical},
+        ],
+    }
+
     if path == "/":
-        data = {
-            "@context": "https://schema.org",
-            "@graph": [
-                {"@type": "Organization", "@id": f"{BASE_URL}/#org", "name": "Unspool project", "url": f"{BASE_URL}/", "logo": f"{BASE_URL}/assets/unspool-mark.svg", "sameAs": ["https://github.com/shaunaukb29/sgtqs_qqe"]},
-                {"@type": "WebSite", "@id": f"{BASE_URL}/#website", "name": "Unspool", "url": f"{BASE_URL}/", "publisher": {"@id": f"{BASE_URL}/#org"}},
-                {"@type": "SoftwareApplication", "name": "Unspool", "url": f"{BASE_URL}/", "applicationCategory": "MultimediaApplication", "operatingSystem": "Web browser", "description": page["description"], "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}},
-            ],
+        page_entity = {
+            "@type": "SoftwareApplication",
+            "name": "Unspool",
+            "url": f"{BASE_URL}/",
+            "applicationCategory": "MultimediaApplication",
+            "operatingSystem": "Web browser",
+            "description": page["description"],
+            "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
         }
+        graph = [organization, website, page_entity]
+    elif path == "/about/":
+        page_entity = {
+            "@type": "AboutPage",
+            "@id": f"{canonical}#about",
+            "name": page["h1"],
+            "description": page["description"],
+            "url": canonical,
+            "dateModified": LASTMOD,
+            "inLanguage": "en",
+            "publisher": {"@id": f"{BASE_URL}/#org"},
+            "mainEntity": {"@id": f"{BASE_URL}/#org"},
+        }
+        graph = [organization, website, page_entity, breadcrumb]
     else:
-        data = {
-            "@context": "https://schema.org",
-            "@graph": [
-                {"@type": "Article", "headline": page["h1"], "description": page["description"], "mainEntityOfPage": canonical, "author": {"@type": "Organization", "@id": f"{BASE_URL}/#org", "name": "Unspool project", "url": f"{BASE_URL}/about/"}, "publisher": {"@id": f"{BASE_URL}/#org"}, "dateModified": LASTMOD, "inLanguage": "en", "isPartOf": {"@id": f"{BASE_URL}/#website"}},
-                {"@type": "BreadcrumbList", "itemListElement": [
-                    {"@type": "ListItem", "position": 1, "name": "Home", "item": f"{BASE_URL}/"},
-                    {"@type": "ListItem", "position": 2, "name": page["crumb"], "item": canonical},
-                ]},
-            ],
+        page_entity = {
+            "@type": "Article",
+            "headline": page["h1"],
+            "description": page["description"],
+            "mainEntityOfPage": canonical,
+            "author": {"@id": f"{BASE_URL}/#org"},
+            "publisher": {"@id": f"{BASE_URL}/#org"},
+            "dateModified": LASTMOD,
+            "inLanguage": "en",
+            "isPartOf": {"@id": f"{BASE_URL}/#website"},
         }
+        graph = [organization, website, page_entity, breadcrumb]
+
+    data = {"@context": "https://schema.org", "@graph": graph}
     return '<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "</script>"
 
 

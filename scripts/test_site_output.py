@@ -138,11 +138,19 @@ def main() -> int:
             assert audit.meta.get("author") == ["Unspool project"], f"Missing author attribution on {route}"
             page_html = path.read_text(encoding="utf-8")
             assert 'class="article-meta"' in page_html, f"Missing visible editorial attribution on {route}"
-            article_nodes = [node for payload in parsed_schema for node in payload.get("@graph", []) if node.get("@type") == "Article"]
-            assert len(article_nodes) == 1, f"Expected one Article schema node on {route}"
-            article = article_nodes[0]
-            assert article.get("author", {}).get("name") == "Unspool project", f"Missing Article author on {route}"
-            assert article.get("dateModified") == "2026-12-28", f"Missing substantive review date on {route}"
+            if route == "/about/":
+                about_nodes = [node for payload in parsed_schema for node in payload.get("@graph", []) if node.get("@type") == "AboutPage"]
+                assert len(about_nodes) == 1, "About page must use AboutPage structured data."
+                assert about_nodes[0].get("dateModified") == "2026-12-28", "Missing About page review date."
+            else:
+                article_nodes = [node for payload in parsed_schema for node in payload.get("@graph", []) if node.get("@type") == "Article"]
+                assert len(article_nodes) == 1, f"Expected one Article schema node on {route}"
+                article = article_nodes[0]
+                assert article.get("author") == {"@id": f"{BASE_URL}/#org"}, f"Missing Article author on {route}"
+                assert article.get("dateModified") == "2026-12-28", f"Missing substantive review date on {route}"
+            for payload in parsed_schema:
+                graph_nodes = payload.get("@graph", [])
+                assert any(node.get("@type") == "Organization" and node.get("@id") == f"{BASE_URL}/#org" for node in graph_nodes), f"Missing Organization schema on {route}"
 
     all_html = list(DIST.rglob("*.html"))
     parsed_by_path = {path.resolve(): parse_html(path) for path in all_html}
