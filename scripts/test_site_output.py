@@ -172,9 +172,9 @@ def main() -> int:
     for route, required_phrases in intent_pages.items():
         page_html = document_path(route).read_text(encoding="utf-8")
         visible = unescape(re.sub(r"<[^>]+>", " ", page_html)).lower()
-        words = re.findall(r"\\b[\\w'-]+\\b", visible)
+        words = re.findall(r"\b[\w'-]+\b", visible)
         assert len(words) >= 350, f"Thin AI-intent landing page: {route} ({len(words)} words)"
-        assert len(re.findall(r"<h2\\b", page_html, flags=re.IGNORECASE)) >= 5, f"Missing useful sections on {route}"
+        assert len(re.findall(r"<h2\b", page_html, flags=re.IGNORECASE)) >= 5, f"Missing useful sections on {route}"
         for phrase in required_phrases:
             assert phrase in visible, f"Missing intent/scope phrase on {route}: {phrase}"
 
