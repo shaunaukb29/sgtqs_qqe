@@ -1,0 +1,188 @@
+#!/usr/bin/env python3
+"""Validate the generated Unspool site, SEO metadata, links and browser assets."""
+
+from __future__ import annotations
+
+import json
+import xml.etree.ElementTree as ET
+from html.parser import HTMLParser
+from pathlib import Path
+from urllib.parse import urlsplit
+
+ROOT = Path(__file__).resolve().parents[1]
+DIST = ROOT / "website" / "dist"
+BASE_URL = "https://unspoolai.vercel.app"
+ROUTES = [
+    "/", "/how-it-works/", "/compatibility/", "/recovery-evidence/", "/about/",
+    "/guides/moov-atom-not-found/", "/guides/recording-interrupted/",
+    "/guides/reference-video-for-repair/", "/guides/fragmented-mp4-repair/",
+    "/ai-video-repair/", "/ai-corrupted-video-repair/",
+    "/free-ai-video-repair-online/",
+]
+NS = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+
+
+class AuditParser(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.title_parts: list[str] = []
+        self.title_open = False
+        self.h1_count = 0
+        self.h1_open = False
+        self.h1_text: list[str] = []
+        self.meta: dict[str, list[str]] = {}
+        self.canonicals: list[str] = []
+        self.ids: set[str] = set()
+        self.links: list[tuple[str, str]] = []
+        self.jsonld: list[str] = []
+        self.jsonld_open = False
+        self.jsonld_parts: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        values = {key: (value or "") for key, value in attrs}
+        if tag == "title":
+            self.title_open = True
+        elif tag == "h1":
+            self.h1_count += 1
+            self.h1_open = True
+        elif tag == "meta":
+            key = values.get("name", "").lower()
+            if key:
+                self.meta.setdefault(key, []).append(values.get("content", ""))
+        elif tag == "link" and "canonical" in values.get("rel", "").lower().split():
+            self.canonicals.append(values.get("href", ""))
+        elif tag == "script" and values.get("type", "").lower() == "application/ld+json":
+            self.jsonld_open = True
+            self.jsonld_parts = []
+        element_id = values.get("id")
+        if element_id:
+            self.ids.add(element_id)
+        for attr in ("href", "src"):
+            target = values.get(attr, "")
+            if target:
+                self.links.append((tag, target))
+
+    def handle_data(self, data: str) -> None:
+        if self.title_open:
+            self.title_parts.append(data)
+        if self.h1_open:
+            self.h1_text.append(data)
+        if self.jsonld_open:
+            self.jsonld_parts.append(data)
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag == "title":
+            self.title_open = False
+        elif tag == "h1":
+            self.h1_open = False
+        elif tag == "script" and self.jsonld_open:
+            payload = "".join(self.jsonld_parts).strip()
+            if payload:
+                self.jsonld.append(payload)
+            self.jsonld_open = False
+            self.jsonld_parts = []
+
+
+def document_path(url_path: str) -> Path:
+    clean = url_path.lstrip("/")
+    if not clean:
+        return DIST / "index.html"
+    candidate = DIST / clean
+    if candidate.is_dir():
+        candidate = candidate / "index.html"
+    elif url_path.endswith("/"):
+        candidate = candidate / "index.html"
+    if not candidate.suffix:
+        candidate = candidate / "index.html"
+    return candidate
+
+
+def parse_html(path: Path) -> AuditParser:
+    parser = AuditParser()
+    parser.feed(path.read_text(encoding="utf-8"))
+    parser.close()
+    return parser
+
+
+def main() -> int:
+    if not DIST.is_dir():
+        raise SystemExit("Missing website/dist. Run python3 website/build_site.py first.")
+
+    page_audits: dict[str, AuditParser] = {}
+    titles: set[str] = set()
+    canonicals: set[str] = set()
+
+    for route in ROUTES:
+        path = document_path(route)
+        assert path.is_file(), f"Missing generated route: {route} ({path})"
+        audit = parse_html(path)
+        page_audits[route] = audit
+        title = "".join(audit.title_parts).strip()
+        description = audit.meta.get("description", [])
+        assert title, f"Missing title on {route}"
+        assert title not in titles, f"Duplicate title: {title}"
+        titles.add(title)
+        assert len(description) == 1 and description[0].strip(), f"Missing/duplicate description on {route}"
+        expected_canonical = BASE_URL + route
+        assert audit.canonicals == [expected_canonical], f"Bad canonical on {route}: {audit.canonicals}"
+        assert expected_canonical not in canonicals, f"Duplicate canonical: {expected_canonical}"
+        canonicals.add(expected_canonical)
+        assert audit.meta.get("robots", [""])[0].startswith("index, follow"), f"Unexpected robots on {route}"
+        assert audit.h1_count == 1, f"Expected one H1 on {route}, got {audit.h1_count}"
+        assert "".join(audit.h1_text).strip(), f"Empty H1 on {route}"
+        assert audit.jsonld, f"Missing JSON-LD on {route}"
+        for block in audit.jsonld:
+            json.loads(block)
+
+    all_html = list(DIST.rglob("*.html"))
+    parsed_by_path = {path.resolve(): parse_html(path) for path in all_html}
+    for source_path, source_audit in parsed_by_path.items():
+        for tag, target in source_audit.links:
+            parts = urlsplit(target)
+            if parts.scheme or parts.netloc:
+                if parts.netloc and parts.netloc not in {"unspoolai.vercel.app"}:
+                    continue
+            target_path = document_path(parts.path) if parts.path else source_path
+            assert target_path.is_file(), f"Broken {tag} link in {source_path.relative_to(DIST)}: {target}"
+            if parts.fragment:
+                target_audit = parsed_by_path.get(target_path.resolve())
+                if target_audit is None and target_path.suffix == ".html":
+                    target_audit = parse_html(target_path)
+                assert target_audit is not None and parts.fragment in target_audit.ids, (
+                    f"Broken anchor in {source_path.relative_to(DIST)}: {target}"
+                )
+
+    sitemap = ET.parse(DIST / "sitemap.xml").getroot()
+    sitemap_urls = [node.text for node in sitemap.findall("sm:url/sm:loc", NS)]
+    assert sitemap_urls == [BASE_URL + route for route in ROUTES], "Sitemap doesn't exactly match the 12 indexable routes."
+    robots = (DIST / "robots.txt").read_text(encoding="utf-8")
+    assert f"Sitemap: {BASE_URL}/sitemap.xml" in robots
+    assert "Disallow:" not in robots
+
+    repair_html = (DIST / "repair" / "index.html").read_text(encoding="utf-8").lower()
+    repair_robots = parse_html(DIST / "repair" / "index.html").meta.get("robots", [])
+    assert repair_robots == ["noindex, follow"], "Repair iframe should remain noindex."
+    for stale in ("not yet available in browser", "writer integration is pending", "not yet enabled in the browser worker"):
+        assert stale not in repair_html, f"Outdated repair claim remains: {stale}"
+    assert (DIST / "repair" / "main.js").is_file()
+    assert (DIST / "repair" / "recovery.worker.js").is_file()
+    wasm = (DIST / "repair" / "wasm" / "footagefix_wasm_bg.wasm").read_bytes()
+    assert wasm[:4] == b"\x00asm", "WASM binary magic header is invalid."
+
+    for config_path, expected_output in ((ROOT / "vercel.json", "website/dist"), (ROOT / "website" / "vercel.json", "dist")):
+        config = json.loads(config_path.read_text(encoding="utf-8"))
+        assert config.get("outputDirectory") == expected_output, f"Wrong outputDirectory in {config_path}"
+        headers = {header["key"].lower(): header["value"] for block in config["headers"] for header in block["headers"]}
+        assert headers.get("cross-origin-opener-policy") == "same-origin"
+        assert headers.get("cross-origin-embedder-policy") == "require-corp"
+        assert "wasm-unsafe-eval" in headers.get("content-security-policy", "")
+        assert "worker-src 'self' blob:" in headers.get("content-security-policy", "")
+        assert any(".wasm" in block["source"] for block in config["headers"])
+
+    assert len(ROUTES) == 12
+    print(f"SITE_CHECK_OK: {len(ROUTES)} indexable routes, unique metadata, valid JSON-LD, internal links/assets, sitemap, noindex tool route and WASM/deployment headers.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

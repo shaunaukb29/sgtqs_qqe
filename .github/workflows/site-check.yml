@@ -1,0 +1,46 @@
+name: Verify Unspool site
+
+on:
+  push:
+    branches:
+      - fix/unspool-launch-review
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  site-build-and-browser-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Compile Python build and test scripts
+        run: |
+          python -m py_compile website/build_site.py scripts/test_site_output.py scripts/test_ui_and_privacy.py
+
+      - name: Build static website
+        run: python website/build_site.py
+
+      - name: Validate SEO, sitemap, internal links and deployment headers
+        run: python scripts/test_site_output.py
+
+      - name: Install Playwright and Chromium
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+
+      - name: Test homepage, embedded repair tool, isolation and responsive layout
+        run: python scripts/test_ui_and_privacy.py

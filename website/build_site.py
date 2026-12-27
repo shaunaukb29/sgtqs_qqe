@@ -24,7 +24,7 @@ NAV = [
 PAGES: dict[str, dict] = {
     "/": {
         "title": "Free Online Video Repair for MP4 & MOV | Unspool",
-        "description": "Repair corrupted MP4 and MOV videos online for free. No account, credits or daily repair quotas. Your video is repaired in your browser, not uploaded.",
+        "description": "Repair corrupted MP4 and MOV videos online for free. No account, credits or daily repair quotas. Your video stays in your browser while Unspool diagnoses and attempts supported recovery.",
         "h1": "Free online video repair for corrupted <em>MP4 &amp; MOV</em> files.",
         "lead": "Diagnose unplayable or interrupted MP4 and MOV recordings, attempt a supported structural recovery, verify decoded frames with WebCodecs, and export the result — all inside your browser with no account, no credits, and no server uploads.",
         "type": "home",
@@ -305,7 +305,7 @@ PAGES: dict[str, dict] = {
 
 def header(active: str) -> str:
     links = "".join(
-        f'<a href="{h}"{" aria-current=\"page\"" if h == active else ""}>{escape(lbl)}</a>'
+        f'<a href="{escape(h)}"{(" aria-current=\"page\"" if h == active else "")}>{escape(lbl)}</a>'
         for h, lbl in NAV
     )
     return f"""<a class="skip-link" href="#main">Skip to content</a>
