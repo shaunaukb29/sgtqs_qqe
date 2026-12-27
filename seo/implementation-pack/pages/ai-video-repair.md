@@ -66,7 +66,7 @@ Unspool uses deterministic Rust/WebAssembly parsing and recovery logic. It does 
 
 [Try the free MP4 and MOV video repair tool](/)
 
-For supported formats and tested configurations, see the [compatibility guide](/compatibility/). To understand the recovery process, read [how browser-based video repair works](/how-it-works/).
+If your file is specifically corrupted or will not open, read [AI corrupted video repair: what actually fixes damaged MP4 and MOV files](/ai-corrupted-video-repair/). If you're comparing free online tools, see [free AI video repair online: what can you fix without paying?](/free-ai-video-repair-online/). For supported formats and tested configurations, see the [compatibility guide](/compatibility/).
 
 ## What should you do first?
 
