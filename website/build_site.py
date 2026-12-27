@@ -747,7 +747,7 @@ PAGES: dict[str, dict] = {
 
 <h2>Try free browser-based MP4 and MOV recovery</h2>
 <p>Choose a damaged copy of your file in the repair workspace. The tool diagnoses the container, attempts a compatible recovery if one is available and reports what it could verify. It cannot recreate encoded media data that was never written or has been overwritten.</p>
-<div class="cta-band"><div><h2>Repair a supported MP4 or MOV for free</h2><p>No account, credits, export paywall or remote video upload.</p></div><a class="btn" href="/#repair-workspace">Open Unspool</a></div>
+<div class="cta-band"><div><h2>Repair a supported MP4 or MOV for free</h2><p>No account, no credits, no export paywall or remote video upload.</p></div><a class="btn" href="/#repair-workspace">Open Unspool</a></div>
 
 <h2>Choose the right kind of repair</h2>
 <p>For the difference between enhancement and file recovery, read <a href="/ai-video-repair/">AI video repair explained</a>. For a file that will not open, start with <a href="/ai-corrupted-video-repair/">corrupted MP4/MOV recovery</a>. The <a href="/about/">About Unspool page</a> explains the project's testing standards and how to report a correction.</p>
