@@ -12,7 +12,9 @@ This pack is a set of content and implementation source materials. It does not, 
 
 ## File map
 
-- `pages/homepage.md` — main commercial landing page copy.\n- `pages/ai-video-repair.md` — educational page distinguishing AI visual restoration from structural MP4/MOV recovery.
+- `pages/homepage.md` — main commercial landing page copy.\n- `pages/ai-video-repair.md` — broad AI video repair explainer.
+- `pages/ai-corrupted-video-repair.md` — corrupted MP4/MOV and file-recovery intent.
+- `pages/free-ai-video-repair-online.md` — free-tool, credits, limits and online-processing intent.
 - `pages/how-it-works.md` — technical product explanation.
 - `pages/compatibility.md` — tested containers, codecs and recovery methods.
 - `pages/recovery-evidence.md` — selected benchmark and device evidence.
