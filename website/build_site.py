@@ -309,41 +309,124 @@ PAGES: dict[str, dict] = {
     },
 
     "/guides/moov-atom-not-found/": {
-        "title": "How to Fix ‘Moov Atom Not Found’ in MP4 or MOV",
-        "description": "Understand why an MP4 or MOV reports ‘moov atom not found’, what the moov atom stores, and when video recovery needs a matching reference clip.",
-        "h1": "How to fix ‘moov atom not found’ in an MP4 or MOV video",
-        "lead": "This error means a player or parser cannot locate a usable movie-metadata index inside the container — even when encoded video and audio bytes may still be present.",
+        "title": "Moov Atom Not Found: Fix an MP4 or MOV File | Unspool",
+        "description": "Understand “moov atom not found”, protect the original recording and learn when MP4/MOV metadata reconstruction may work with a matching reference clip.",
+        "h1": "How to fix “moov atom not found” in an MP4 or MOV",
+        "lead": "This error means a player or parser cannot find usable movie metadata. Encoded video or audio may still be present, but the file needs enough structural information to locate and interpret those samples.",
         "type": "article",
         "crumb": "Moov atom not found",
         "body": """
-<div class="callout"><p><strong>Protect the original first:</strong> do not format the memory card or overwrite the damaged file. Always copy it and run repair attempts on the copy.</p></div>
-<h2>What the <code>moov</code> atom stores</h2>
-<p>In MP4 and MOV files, <code>mdat</code> holds the compressed video and audio frames while <code>moov</code> acts as the table of contents — storing track headers, codec descriptions, frame timing, and byte offsets. If recording stops before <code>moov</code> is written, players cannot open the file.</p>
-<h2>When recovery works</h2>
-<p>Using <a href="/#repair-workspace">Unspool's browser repair workspace</a>, Unspool inspects the file and runs <code>generic_scan</code> when <code>moov</code> is absent. If a built-in camera profile matches, it can attempt recovery directly; otherwise, supply a <a href="/guides/reference-video-for-repair/">compatible healthy reference video</a> from the same camera and recording settings.</p>
-<h2>Related guides</h2>
-<ul><li><a href="/guides/recording-interrupted/">How to repair an interrupted video recording</a></li><li><a href="/guides/reference-video-for-repair/">How to choose a reference video</a></li><li><a href="/guides/fragmented-mp4-repair/">Fragmented MP4 repair guide</a></li></ul>
+<div class="callout"><p><strong>Protect the original first.</strong> Stop recording to the affected card, do not format it and do not overwrite the damaged file. Make a separate copy and attempt recovery on that copy.</p></div>
+
+<h2>What does “moov atom not found” mean?</h2>
+<p>MP4 and MOV are container formats. They organise compressed video and audio samples and store the information a player needs to interpret them. The <code>moov</code> atom is a container for movie metadata: track descriptions, timing information and tables that map samples to their locations. The <code>mdat</code> atom normally contains media sample bytes.</p>
+<p>This is why a video can occupy hundreds of megabytes and still refuse to open. Picture or sound data may remain in <code>mdat</code>, while the index describing the tracks is missing, incomplete or unreadable. Apple's <a href="https://developer.apple.com/documentation/quicktime-file-format/movie_atoms">QuickTime movie atom documentation</a> describes the metadata role of <code>moov</code>; its <a href="https://developer.apple.com/documentation/quicktime-file-format/movie_data_atom">movie data atom reference</a> explains that media samples are interpreted using movie metadata.</p>
+
+<h2>Why might the movie index be missing?</h2>
+<ul>
+  <li><strong>Recording ended unexpectedly:</strong> a battery was removed, power failed, the camera froze or recording was interrupted before final metadata was written.</li>
+  <li><strong>Storage ran out:</strong> the card or device reached capacity before the recording could be finalised.</li>
+  <li><strong>File transfer was cut off:</strong> copying from a memory card, phone or external drive stopped before the full file arrived.</li>
+  <li><strong>Storage or file-system errors:</strong> unreadable sectors or a failing card can affect metadata or media data.</li>
+  <li><strong>Export failure:</strong> an application may have written an incomplete or malformed container.</li>
+</ul>
+<p>These are possible causes, not a diagnosis. A player can show a similar error for other structural problems or unsupported media. Check the file size, source device and whether another copy behaves differently before concluding that <code>moov</code> is absent.</p>
+
+<h2>Can a missing moov atom be repaired?</h2>
+<p>Sometimes. Recovery depends on whether the original encoded samples remain and whether the missing track information can be reconstructed. If usable media payload remains, a repair engine may scan sample boundaries and rebuild enough metadata to make the file readable. If the media bytes themselves are missing or overwritten, rebuilding an index cannot bring those exact frames back.</p>
+<p>Unspool attempts selected missing-index cases through <code>generic_scan</code>. Where available, it first tries a matching built-in camera profile. If no profile fits, the application may request a healthy reference recording made with the same camera and recording mode. Not every camera profile or codec combination is supported.</p>
+
+<h2>When is a healthy reference video needed?</h2>
+<p>A reference recording can provide compatible structural details such as track layout, codec configuration and timing parameters. It should come from the same camera and match the original recording settings as closely as possible: resolution, frame rate, codec/profile, bit depth, HDR mode and audio configuration. A random MP4 from another camera is not a suitable substitute just because it has the same extension.</p>
+<p>Some supported built-in profiles can attempt reconstruction without a user reference. Other missing-<code>moov</code> files need a compatible donor clip. Read <a href="/guides/reference-video-for-repair/">how to choose a reference video</a> before selecting one.</p>
+
+<h2>Safe steps to try before and during recovery</h2>
+<ol>
+  <li><strong>Stop using the original storage.</strong> Avoid creating new recordings on the affected card or drive.</li>
+  <li><strong>Copy the damaged file.</strong> Keep the original unchanged. If the device reports read errors, avoid repeated attempts that may stress failing hardware; consider a sector-level image or professional data-recovery help.</li>
+  <li><strong>Check the copied file size.</strong> Compare it with the original if another copy exists. A dramatically smaller copy may indicate transfer truncation rather than only missing metadata.</li>
+  <li><strong>Run diagnosis on the copy.</strong> Select it in the <a href="/#repair-workspace">Unspool repair workspace</a> and read the detected issue and suggested recovery path.</li>
+  <li><strong>Supply a matching reference only when asked.</strong> Avoid transcoded or edited samples because they may have different track and codec parameters.</li>
+  <li><strong>Review the output.</strong> Check the reported verification status, play from beginning to end where practical and inspect audio/video synchronisation before relying on the recovered file.</li>
+</ol>
+
+<h2>When this error is not a missing-moov problem</h2>
+<p>If the file is truncated after a valid index, a no-reference remux may be more appropriate. If the file is fragmented MP4, incomplete trailing <code>moof</code>/<code>mdat</code> data needs a fragment-aware method. If the container is structurally valid but the browser cannot decode its codec, a repair may not change playback compatibility. Compare these cases in the <a href="/compatibility/">compatibility guide</a> and the <a href="/guides/fragmented-mp4-repair/">fragmented MP4 repair guide</a>.</p>
+
+<div class="cta-band"><div><h2>Check whether your file has a supported recovery path</h2><p>Start with local diagnosis. Keep the original recording untouched.</p></div><a class="btn" href="/#repair-workspace">Diagnose an MP4 or MOV</a></div>
+
+<h2>Frequently asked questions</h2>
+<div class="faq-list">
+  <details><summary>Does “moov atom not found” mean the video data is gone?</summary><p>Not necessarily. The movie metadata may be missing while some media samples remain. Recovery still depends on whether enough valid encoded data and compatible track information can be found.</p></details>
+  <details><summary>Can I fix a missing moov atom without a reference file?</summary><p>Some supported files match a built-in camera profile and can be attempted without a reference. Other cases need a healthy clip with matching recording settings.</p></details>
+  <details><summary>Will recovery restore the whole original recording?</summary><p>There is no guarantee. Recovery cannot recreate media bytes that were never written or have been overwritten, and the recovered duration or track set may differ from the expected original.</p></details>
+  <details><summary>Is a MOV file different from an MP4 for this error?</summary><p>Both use related box/atom-based structures, but individual files can have different brands, track layouts and codec configurations. The extension alone does not determine compatibility.</p></details>
+</div>
 """,
     },
+
     "/guides/recording-interrupted/": {
-        "title": "How to Repair a Video Recording That Was Interrupted",
-        "description": "Learn what to do when a camera or phone stops recording unexpectedly, why MP4/MOV files may be unfinished, and how to preserve footage before repair.",
-        "h1": "How to repair a video recording that was interrupted",
-        "lead": "When a battery dies, a card fills up, or an app crashes mid-recording, the container index is often left unfinished or cut off before the final frame.",
+        "title": "Interrupted Video Recording: Recover an Unfinished MP4 or MOV",
+        "description": "What to do when a camera, phone or dashcam stops recording early. Protect the original, identify unfinished MP4/MOV structure and choose a suitable recovery path.",
+        "h1": "How to recover a video recording that was interrupted",
+        "lead": "A battery failure, full memory card, app crash or sudden power loss can leave a recording unfinished. Preserve the original before testing whether its surviving MP4/MOV data can be recovered.",
         "type": "article",
         "crumb": "Interrupted recording",
         "body": """
-<h2>First steps before attempting recovery</h2>
+<h2>First steps: protect the recording and its storage</h2>
 <ol>
-  <li>Stop recording onto the affected SD card or drive so surviving data is not overwritten.</li>
-  <li>Copy the damaged file to a healthy drive and keep the original untouched.</li>
-  <li>If copying triggers read errors, stop repeated attempts — physical storage faults cannot be repaired by container rebuilding.</li>
+  <li><strong>Stop recording to the affected card or drive.</strong> New footage can overwrite data that might still be recoverable.</li>
+  <li><strong>Do not format the card or run disk-repair actions blindly.</strong> Filesystem tools can change metadata and make a later recovery harder.</li>
+  <li><strong>Make a copy of the damaged clip.</strong> Keep the original medium unchanged. If the card is producing read errors or disconnecting, stop repeated copy attempts and consider creating a sector-level image or getting specialist storage help.</li>
+  <li><strong>Record what happened.</strong> Note the device, recording mode, approximate time, whether the battery or card failed, and whether the file was copied or edited after recording.</li>
 </ol>
-<h2>How Unspool handles interrupted recordings</h2>
-<p>If the file has an intact index that lists samples past EOF, <code>remux</code> can rebuild a playable container without needing a reference clip. If it is a <a href="/guides/fragmented-mp4-repair/">fragmented MP4</a>, complete preceding fragments can often be preserved. If no <code>moov</code> atom was written, see the <a href="/guides/moov-atom-not-found/">moov atom guide</a>.</p>
-<div class="cta-band"><div><h2>Diagnose your interrupted clip</h2><p>Runs locally in your browser with zero uploads.</p></div><a class="btn" href="/#repair-workspace">Repair a Video</a></div>
+<p>These steps matter because a container-repair tool cannot fix a physically failing memory card or recover bytes that have already been overwritten. Work on a duplicate whenever the source can still be read safely.</p>
+
+<h2>Why an interrupted recording may not play</h2>
+<p>Many MP4/MOV recording workflows write media samples as the camera records and finalise important movie metadata when recording stops normally. If the stop/finalisation stage is interrupted, the file may lack a usable <code>moov</code> atom or contain inconsistent sample tables. A player then cannot reliably find the tracks, timestamps and sample offsets even if part of the media payload remains.</p>
+<p>Not all cameras write files the same way. Some record fragmented MP4, writing a sequence of movie fragments and media data rather than relying only on one final index. For these files, an interruption may leave the last fragment incomplete while earlier fragments remain usable.</p>
+
+<h2>Work out which type of file damage you may have</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Observation</th><th>Possible explanation</th><th>What to check</th></tr></thead>
+  <tbody>
+    <tr><td>File is unexpectedly tiny or zero bytes</td><td>Recording or copy may have failed before meaningful media data was saved</td><td>Check the card, alternate copies and the device's recovery options.</td></tr>
+    <tr><td>Player says “moov atom not found”</td><td>Movie metadata may not have been written or was damaged</td><td>Preserve the file and see whether profile/reference-assisted reconstruction is available.</td></tr>
+    <tr><td>File plays but stops early</td><td>Container may be truncated at the index or media payload</td><td>Compare expected duration and file size; a remux may preserve complete samples before EOF.</td></tr>
+    <tr><td>File is fragmented and ends unexpectedly</td><td>Last <code>moof</code>/<code>mdat</code> fragment may be incomplete</td><td>A fragment-aware recovery may retain complete earlier fragments and omit the unfinished tail.</td></tr>
+    <tr><td>File size and structure appear normal but playback fails</td><td>Codec/profile or decoder compatibility may be the issue</td><td>Try a player that supports the recording's codec before assuming container corruption.</td></tr>
+  </tbody>
+</table></div>
+
+<h2>How Unspool approaches an unfinished recording</h2>
+<p>Unspool diagnoses the copied file first. The recovery path depends on the structure it finds, not simply on the fact that recording stopped unexpectedly.</p>
+<ul>
+  <li><strong>Classic MP4/MOV with usable metadata:</strong> a supported <code>remux</code> path can rebuild a container using complete samples that remain addressable. This can produce a shorter file than the expected recording.</li>
+  <li><strong>Missing <code>moov</code>:</strong> selected cases may use <code>generic_scan</code> with a matching built-in profile or a healthy reference clip from the same camera and recording mode.</li>
+  <li><strong>Fragmented MP4 with incomplete trailing data:</strong> fragment trimming may preserve complete preceding fragments. The last seconds may be absent, and the recovered audio/video endpoints may not line up exactly.</li>
+</ul>
+<p>See <a href="/guides/moov-atom-not-found/">what a missing moov atom means</a>, <a href="/guides/fragmented-mp4-repair/">how incomplete fMP4 fragments are handled</a> and <a href="/guides/reference-video-for-repair/">how to choose a reference recording</a>.</p>
+
+<h2>Step-by-step: try recovery on a copy</h2>
+<ol>
+  <li>Copy the interrupted recording to a healthy local drive.</li>
+  <li>Open the <a href="/#repair-workspace">Unspool browser repair workspace</a> and select the copied MP4 or MOV.</li>
+  <li>Wait for diagnosis and read the detected damage type and proposed method.</li>
+  <li>If a reference is requested, choose a healthy sample recorded with the same camera and settings. Do not select a random file or a re-encoded export.</li>
+  <li>Start the supported recovery and monitor the reported status. Cancel if needed rather than closing the browser mid-job.</li>
+  <li>When export is available, save a separate recovered file. Do not overwrite the damaged source.</li>
+  <li>Play the output in a compatible desktop player, seek across the timeline and listen for audio cut-off or sync changes.</li>
+</ol>
+
+<h2>What a recovered file may still be missing</h2>
+<p>Recovery can only work with media bytes that remain. The final frames or audio samples may have been written only partially when the recording stopped. A fragment-trimming path may intentionally leave that incomplete portion out. A missing-index reconstruction may also produce a valid container with only the tracks and samples that could be identified. Sampled browser verification checks selected decode points; it is not proof that every frame and every audio sample is present.</p>
+<div class="callout"><p><strong>Do not delete the original after a successful export.</strong> Keep it alongside the recovered copy until you have checked the full output, backed it up and decided it is suitable for your use.</p></div>
+
+<h2>Related help</h2>
+<p>Review the <a href="/compatibility/">tested compatibility cases</a> and <a href="/recovery-evidence/">recorded recovery tests</a> before relying on a particular format or device combination.</p>
 """,
     },
+
     "/guides/reference-video-for-repair/": {
         "title": "How to Choose a Reference Video for MP4 & MOV Repair",
         "description": "Learn how to choose a healthy reference video for MP4 or MOV repair. Match camera, resolution, frame rate, codec, bit depth, HDR and audio settings.",
