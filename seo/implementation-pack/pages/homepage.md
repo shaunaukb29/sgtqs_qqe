@@ -102,7 +102,7 @@ There is no server upload cap because the video is processed locally. That does 
 
 ### Does Unspool use AI to reconstruct missing footage?
 
-No. The current recovery engine uses deterministic parsing, container reconstruction and stream scanning. It does not use a machine-learning model to invent or recreate missing scenes.
+No. The current recovery engine uses deterministic parsing, container reconstruction and stream scanning. It does not use a machine-learning model to invent or recreate missing scenes. If you are comparing AI enhancement with file-level recovery, see our guide to [AI video repair and corrupted-file recovery](/ai-video-repair/).
 
 ## Start repairing your video
 
