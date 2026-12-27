@@ -13,7 +13,7 @@
 | `/guides/recording-interrupted/` | repair interrupted video recording | unfinished MP4, camera stopped recording, video file not finalised | Troubleshooting |
 | `/guides/reference-video-for-repair/` | video repair reference file | healthy reference video, matching camera reference clip | Method-specific education |
 | `/guides/fragmented-mp4-repair/` | fragmented MP4 repair | fMP4 repair, incomplete MP4 fragments, truncated moof/mdat | Technical niche |
-| `/ai-video-repair/` | AI video repair explained | AI video restoration, AI video enhancement, can AI fix corrupted MP4, AI vs file recovery | Educational comparison; must not imply Unspool uses AI |
+| `/ai-video-repair/` | AI video repair explained | AI video repair tool, what AI video repair means, AI repair vs file recovery | Broad educational explainer; distinguish visual restoration from file recovery |\n| `/ai-corrupted-video-repair/` | AI repair corrupted video file | AI corrupted MP4 repair, AI MOV repair, corrupted video file recovery | File-corruption intent; explain structural recovery and route to tool |\n| `/free-ai-video-repair-online/` | free AI video repair online | free online video repair, no-credit video repair, free MP4 repair online | Free-tool evaluation intent; explain trial/credit/upload/export limits |
 
 ## Ownership rules
 
