@@ -1,0 +1,64 @@
+{
+  "description": "G9.2 durable test corpus manifest. Binaries are stored outside Git in ./test_corpus/ (gitignored) or /tmp/footagefix_g9_corpus/.",
+  "fixtures": [
+    {
+      "filename": "samplefiles_fragmented.mp4",
+      "category": "B_public_test_fixture",
+      "url": "https://samplefiles-cdn.com/edge-cases/video/fragmented.mp4",
+      "size_bytes": 2819489,
+      "sha256": "a111c9b8992e8d99cb3aa2c352ecfcd85e0bdd49ad5c340da39188e40030853a",
+      "license": "SampleFiles public test fixture",
+      "auto_download": true
+    },
+    {
+      "filename": "samplefiles_moov_at_end.mp4",
+      "category": "B_public_test_fixture",
+      "url": "https://samplefiles-cdn.com/edge-cases/video/moov-at-end.mp4",
+      "size_bytes": 2826340,
+      "sha256": "d9fe3c42ecd69f62335cf6210f177913298488d2b4361116664a886b349352a0",
+      "license": "SampleFiles public test fixture",
+      "auto_download": true
+    },
+    {
+      "filename": "samplefiles_60fps.mp4",
+      "category": "B_public_test_fixture",
+      "url": "https://samplefiles-cdn.com/edge-cases/video/60fps.mp4",
+      "size_bytes": 3350725,
+      "sha256": "7bf3f4cd0b8da05da4f1adbc33cafe3016823ebfb3a5dca17125873fe358c73a",
+      "license": "SampleFiles public test fixture",
+      "auto_download": true
+    },
+    {
+      "filename": "chromium_bear-1280x720.mp4",
+      "category": "B_public_test_fixture",
+      "url": "https://chromium.googlesource.com/chromium/src/+/main/media/test/data/bear-1280x720.mp4?format=TEXT",
+      "encoding": "base64",
+      "size_bytes": 715963,
+      "license": "Chromium BSD-3-Clause",
+      "auto_download": true
+    },
+    {
+      "filename": "mvi_9112.mov",
+      "category": "A_authentic_camera",
+      "url": null,
+      "sha256": "180778393f0ed01cbda59d0215b6bf46f77eaa481e2a804329554f20c8b91f78",
+      "size_bytes": 19456804,
+      "license": "Camera-original Canon EOS 6D sample (manual restore required)",
+      "auto_download": false
+    },
+    {
+      "filename": "hero5.mp4",
+      "category": "A_authentic_camera",
+      "url": null,
+      "license": "Camera-original GoPro HERO5 sample (manual restore required)",
+      "auto_download": false
+    },
+    {
+      "filename": "hero6.mp4",
+      "category": "A_authentic_camera",
+      "url": null,
+      "license": "Camera-original GoPro HERO6 sample (manual restore required)",
+      "auto_download": false
+    }
+  ]
+}
