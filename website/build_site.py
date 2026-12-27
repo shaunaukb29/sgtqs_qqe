@@ -243,6 +243,7 @@ PAGES: dict[str, dict] = {
   <li><strong>DJI Neo-labelled <code>dji_neo.mp4</code> (46.08 MB):</strong> this was a YouTube-transcoded file, not a camera-original sample. A truncation at 80% was recovered by fragment trim; 51 fragments and 12 WebCodecs frames were reported, with FFmpeg <code>rc=0</code>. The output contained about 2.068 seconds of trailing video without matching audio.</li>
   <li><strong>SampleFiles <code>60fps.mp4</code> and <code>moov-at-end.mp4</code>:</strong> missing-index self-reference tests passed WebCodecs and FFmpeg checks for these specific fixtures.</li>
 </ul>
+<p><strong>DJI fixture provenance note:</strong> the DJI Neo-labelled transcode was a local validation file. Its original source URL and checksum are not recorded in the public corpus manifest, so it is reported as a transcoded fMP4 test case, not as proof of repair on original DJI camera footage.</p>
 
 <h2>Category C — Synthetic browser workload tests</h2>
 <ul>
@@ -250,7 +251,7 @@ PAGES: dict[str, dict] = {
   <li><strong>Repeated remux workload:</strong> five consecutive 100 MiB jobs completed without observed OPFS storage accumulation.</li>
   <li><strong>Repeated scan workload:</strong> three consecutive <code>generic_scan</code> jobs completed without observed OPFS storage accumulation.</li>
 </ul>
-<p>These figures describe the workloads that were run. They are not a file-size guarantee, a maximum supported size, a benchmark against other products or a prediction for every device.</p>
+<p>These figures describe the workloads that were run. They are not a file-size guarantee, a maximum supported size, a benchmark against other products or a prediction for every device. The available record identifies Chromium on macOS but does not publish the exact machine model, OS build, Chromium version or raw timing trace; treat 320.4 MB as one demonstrated run, not a reproducible maximum.</p>
 
 <h2>What verification means in these reports</h2>
 <p>The application independently parses/demuxes the output and attempts sampled decoding with WebCodecs. Some reports also include FFmpeg decode results. A zero return code from FFmpeg is useful evidence for that exact file and invocation; sampled browser decoding confirms only the frames that were sampled. Neither statement should be read as a mathematical guarantee that every byte, track, edit list or playback environment is perfect.</p>
@@ -271,7 +272,7 @@ PAGES: dict[str, dict] = {
 <p>The public repository exposes several artefacts used to maintain and check the project. They are useful for inspecting the test design, but they are not all interchangeable: a synthetic parser test is not a camera recovery test, and a website smoke test is not a damaged-media benchmark.</p>
 <ul>
   <li><a href="https://github.com/shaunaukb29/sgtqs_qqe/blob/main/tests/g9_corpus_manifest.json">Test-corpus manifest</a>: records public fixture URLs, file sizes, SHA-256 values and licence/provenance notes where available. It also distinguishes camera-origin material that requires manual restoration and is not distributed as a public download.</li>
-  <li><a href="https://github.com/shaunaukb29/sgtqs_qqe/blob/main/scripts/test_g8_2_fmp4_trim.py">Fragmented-MP4 end-to-end harness</a>: documents the browser import, diagnosis, recovery, export and FFmpeg validation sequence used for a truncated fMP4 fixture. The harness has local fixture and tool prerequisites; it is not a one-click hosted demo.</li>
+  <li><a href="https://github.com/shaunaukb29/sgtqs_qqe/blob/main/scripts/test_g8_2_fmp4_trim.py">Fragmented-MP4 end-to-end harness</a>: documents the browser import, diagnosis, recovery, export and FFmpeg validation sequence used for a truncated fMP4 fixture. It references historical local paths such as <code>web/public</code> and <code>/tmp/video-device-validation</code>; inspect it as a record of the procedure, not as a plug-and-play test on a clean checkout.</li>
   <li><a href="https://github.com/shaunaukb29/sgtqs_qqe/blob/main/scripts/test_g8_7_fmp4_edge_cases.mjs">Synthetic fMP4 parser edge-case tests</a>: exercise fragment demuxing details such as multi-track offsets, composition-time offsets, sample flags and malformed fragment limits. These test parser behavior, not an overall repair success rate.</li>
   <li><a href="https://github.com/shaunaukb29/sgtqs_qqe/blob/main/scripts/test_site_output.py">Website and SEO checks</a> and <a href="https://github.com/shaunaukb29/sgtqs_qqe/blob/main/scripts/test_ui_and_privacy.py">browser UI/privacy smoke test</a>: run in the current GitHub Actions workflow. They check generated pages, links, metadata, the embedded repair interface and same-origin browser requests; they are not media-recovery fixture tests.</li>
 </ul>
