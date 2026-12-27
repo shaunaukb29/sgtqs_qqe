@@ -66,7 +66,7 @@ Unspool is not an AI product. Its engine uses deterministic Rust/WebAssembly rec
 
 [Repair a supported MP4 or MOV for free](/)
 
-If you specifically need to improve picture quality, look for an AI enhancement tool that demonstrates its before-and-after results and clearly states its export limits. If your recording will not open, start with [the corrupted MP4/MOV recovery guide](/ai-corrupted-video-repair/).
+If you specifically need to improve picture quality, look for an AI enhancement tool that demonstrates its before-and-after results and clearly states its export limits. For a broader explanation of the terminology, read [AI video repair: what AI can and cannot fix](/ai-video-repair/). If your recording will not open, start with [the corrupted MP4/MOV recovery guide](/ai-corrupted-video-repair/).
 
 ## Frequently asked questions
 
