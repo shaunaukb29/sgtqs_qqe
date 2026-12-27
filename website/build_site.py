@@ -572,6 +572,7 @@ PAGES: dict[str, dict] = {
         "crumb": "AI video repair",
         "body": """
 <p class="section-intro">A video can be damaged in two very different ways: the picture may look poor even though the file plays, or the file itself may be incomplete and refuse to open. The first problem may call for visual enhancement. The second needs a file-recovery workflow.</p>
+<div class="callout"><p><strong>Product clarification:</strong> Unspool does not use AI and does not enhance picture quality. This guide explains the different meanings of the search term so you can choose a tool that actually matches your problem.</p></div>
 
 <h2>What do people mean by AI video repair?</h2>
 <p>Most searches for AI video repair fall into one of two groups. Some people want to improve the appearance of footage. Others have a recording that will not open, has the wrong duration, stops partway through or displays a file error. A tool that improves decoded frames is not automatically able to repair the MP4 or MOV container that holds those frames.</p>
@@ -619,6 +620,9 @@ PAGES: dict[str, dict] = {
 <h2>Related repair guidance</h2>
 <p>If the file itself will not open, continue with <a href="/ai-corrupted-video-repair/">the corrupted MP4/MOV recovery guide</a> or the step-by-step <a href="/guides/moov-atom-not-found/">moov atom troubleshooting guide</a>. To compare the real constraints of a free browser tool, read <a href="/free-ai-video-repair-online/">the free online video repair checklist</a>. The technical <a href="/how-it-works/">how-it-works page</a> explains the actual Unspool pipeline.</p>
 
+<h2>Technical references</h2>
+<p>For the underlying file-format distinction, see Apple's <a href="https://developer.apple.com/documentation/quicktime-file-format/movie_atoms">QuickTime movie atom reference</a> and MDN's <a href="https://developer.mozilla.org/en-US/docs/Web/API/WebCodecs_API">WebCodecs documentation</a>, which describes browser decoding of encoded media.</p>
+
 <h2>Frequently asked questions</h2>
 <div class="faq-list">
   <details><summary>Is AI video repair the same as video recovery?</summary><p>No. AI video repair often refers to changing visual quality, while file recovery addresses damaged container metadata, incomplete recordings and truncated media structures.</p></details>
@@ -629,14 +633,15 @@ PAGES: dict[str, dict] = {
 """,
     },
     "/ai-corrupted-video-repair/": {
-        "title": "AI Corrupted Video Repair: Recover Damaged MP4 & MOV Files | Unspool",
+        "title": "AI Corrupted Video Repair: What Actually Fixes MP4 & MOV? | Unspool",
         "description": "Learn how to diagnose a corrupted MP4 or MOV, what recovery methods can fix, when a reference clip is needed, and where AI enhancement falls short.",
-        "h1": "AI corrupted video repair: how to recover a damaged MP4 or MOV",
+        "h1": "AI corrupted video repair: what actually fixes a damaged MP4 or MOV?",
         "lead": "When an MP4 or MOV will not open, the problem may be inside the file container rather than the picture. Identify the failure before choosing a repair method or an AI enhancement tool.",
         "type": "article",
         "crumb": "AI corrupted video repair",
         "body": """
 <p class="section-intro">A corrupted video may refuse to open, show an incorrect duration, freeze during playback or stop before the recording ends. The label “AI repair” does not explain which of these problems a service can actually recover.</p>
+<div class="callout"><p><strong>Product clarification:</strong> Unspool does not use AI. It provides deterministic structural recovery for selected MP4/MOV damage; it does not generate, restore or enhance visual frames.</p></div>
 
 <h2>What causes an MP4 or MOV to become corrupted?</h2>
 <ul>
@@ -683,6 +688,9 @@ PAGES: dict[str, dict] = {
 <h2>More troubleshooting and test evidence</h2>
 <p>For the exact missing-index error, see <a href="/guides/moov-atom-not-found/">how to understand “moov atom not found”</a>. If recording stopped unexpectedly, follow the <a href="/guides/recording-interrupted/">interrupted recording checklist</a>. Confirm supported codecs and test cases in the <a href="/compatibility/">compatibility matrix</a> and <a href="/recovery-evidence/">recovery evidence page</a>.</p>
 
+<h2>Technical references</h2>
+<p>Apple's <a href="https://developer.apple.com/documentation/quicktime-file-format/movie_atoms">QuickTime movie atom documentation</a> describes the metadata container discussed in this guide. The W3C <a href="https://www.w3.org/TR/mse-byte-stream-format-isobmff/">ISO BMFF Byte Stream Format note</a> describes fragmented MP4 initialization and media segments.</p>
+
 <h2>Frequently asked questions</h2>
 <div class="faq-list">
   <details><summary>Can AI repair a corrupted MP4 file?</summary><p>Some products advertise AI-assisted repair, but check whether they rebuild container metadata, recover streams or only enhance decoded frames. Those are different operations, and results depend on the data that remains.</p></details>
@@ -693,14 +701,15 @@ PAGES: dict[str, dict] = {
 """,
     },
     "/free-ai-video-repair-online/": {
-        "title": "Free AI Video Repair Online: No Credits or Upload Paywall | Unspool",
-        "description": "Compare free AI video repair options, check for credits and export limits, and learn when a corrupted MP4 or MOV needs file recovery instead.",
-        "h1": "Free AI video repair online: what is actually free?",
+        "title": "Free AI Video Repair Online? Compare Free MP4/MOV Recovery | Unspool",
+        "description": "Searching for free AI video repair online? Compare enhancement and file recovery, check export limits, and see what Unspool offers for damaged MP4/MOV files.",
+        "h1": "Free AI video repair online: compare enhancement with file recovery",
         "lead": "Before uploading a video, check whether “free” means full repair and export or only a short preview. Also make sure the tool solves your problem: visual enhancement and corrupted-file recovery are not the same.",
         "type": "article",
         "crumb": "Free AI video repair online",
         "body": """
 <p class="section-intro">A free online video tool can still have limits at the point that matters most: exporting the repaired file. Compare the whole workflow, not just the upload button or the promise of a free preview.</p>
+<div class="callout"><p><strong>Product clarification:</strong> Unspool is free for supported browser-local MP4/MOV file recovery, but it is not an AI enhancer and does not use an AI model. This page compares what “free AI video repair” can mean with the structural recovery Unspool actually provides.</p></div>
 
 <h2>What should you check before using a free online video repair tool?</h2>
 <div class="table-wrap"><table>
