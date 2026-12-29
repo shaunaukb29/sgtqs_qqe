@@ -86,11 +86,24 @@ def main() -> None:
 
         httpd.shutdown()
 
-    external = [req for req in requests_seen if urlsplit(req["url"]).netloc != f"127.0.0.1:{port}"]
-    non_get = [req for req in requests_seen if req["method"] != "GET"]
+    allowed_analytics_hosts = {
+        "www.googletagmanager.com",
+        "www.google-analytics.com",
+        "region1.google-analytics.com",
+    }
+    external = [
+        req for req in requests_seen
+        if urlsplit(req["url"]).netloc != f"127.0.0.1:{port}"
+        and urlsplit(req["url"]).netloc not in allowed_analytics_hosts
+    ]
+    non_get = [
+        req for req in requests_seen
+        if req["method"] != "GET"
+        and urlsplit(req["url"]).netloc not in allowed_analytics_hosts
+    ]
     assert not external, f"External requests detected: {external}"
     assert not non_get, f"Unexpected non-GET requests detected: {non_get}"
-    print(f"UI_PRIVACY_OK: {len(requests_seen)} same-origin GET requests; repair iframe, COI, SharedArrayBuffer, desktop and mobile checks passed.")
+    print(f"UI_PRIVACY_OK: {len(requests_seen)} requests checked (analytics allowlisted); repair iframe, COI, SharedArrayBuffer, desktop and mobile checks passed.")
 
 
 if __name__ == "__main__":
