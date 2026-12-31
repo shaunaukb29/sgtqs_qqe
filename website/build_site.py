@@ -12,7 +12,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 DIST = ROOT / "dist"
 BASE_URL = "https://unspoolai.vercel.app"
-LASTMOD = "2026-12-31"
+LASTMOD = "2026-12-28"  # Substantive editorial review date; do not advance for sitemap-only changes.
+SITEMAP_LASTMOD = "2026-12-31"  # Homepage experiment metadata update date.
 
 NAV = [
     ("/how-it-works/", "How it works"),
@@ -971,7 +972,7 @@ def main() -> None:
         filename = f"sitemap-{group_name}.xml"
         sitemap_files.append(filename)
         entries = "\n".join(
-            f"  <url><loc>{BASE_URL}{route}</loc><lastmod>{LASTMOD}</lastmod></url>"
+            f"  <url><loc>{BASE_URL}{route}</loc><lastmod>{SITEMAP_LASTMOD}</lastmod></url>"
             for route in routes
         )
         (DIST / filename).write_text(
@@ -982,7 +983,7 @@ def main() -> None:
         )
 
     sitemap_refs = "\n".join(
-        f"  <sitemap><loc>{BASE_URL}/{filename}</loc><lastmod>{LASTMOD}</lastmod></sitemap>"
+        f"  <sitemap><loc>{BASE_URL}/{filename}</loc><lastmod>{SITEMAP_LASTMOD}</lastmod></sitemap>"
         for filename in sitemap_files
     )
     (DIST / "sitemap.xml").write_text(
