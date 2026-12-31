@@ -12,7 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 DIST = ROOT / "dist"
 BASE_URL = "https://unspoolai.vercel.app"
-LASTMOD = "2026-12-28"
+LASTMOD = "2026-12-31"
 
 NAV = [
     ("/how-it-works/", "How it works"),
