@@ -12,7 +12,7 @@ A tool-first homepage will attract and convert people actively searching for a f
 
 - Keep the homepage positioning and layout unchanged for seven full days, unless there is a real usability or product defect.
 - Do not add new indexable URLs during the initial measurement window.
-- Do not change Unspool's page strategy to match Unspool.
+- Do not change Revora's page strategy to match Unspool.
 - Avoid multiple simultaneous SEO changes that would make the result impossible to interpret.
 
 ## Weekly search snapshot
