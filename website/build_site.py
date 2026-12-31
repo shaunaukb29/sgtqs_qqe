@@ -40,8 +40,8 @@ PAGES: dict[str, dict] = {
     "/": {
         "title": "Free Online Video Repair Tool for MP4 & MOV | Unspool",
         "description": "Repair supported corrupted MP4 and MOV videos online for free. Diagnose the file, try a suitable recovery and check the result locally in your browser.",
-        "h1": "Free online video repair for corrupted <em>MP4 &amp; MOV</em> files.",
-        "lead": "Use a real browser-based MP4 and MOV repair workspace to diagnose an unreadable or interrupted recording, attempt a supported structural recovery, review sampled verification and save a separate recovered copy.",
+        "h1": "Repair a corrupted MP4 or MOV video online — free.",
+        "lead": "Select a file and run the repair workflow now. Unspool inspects supported MP4/MOV structures, attempts an applicable recovery path, checks the output with browser decoding and lets you export a separate copy. No account, credits or payment.",
         "type": "home",
         "body": """
 <section class="section" aria-labelledby="how-heading">
@@ -881,10 +881,10 @@ def render_page(path: str, page: dict) -> str:
     if page["type"] == "home":
         main = f"""<main id="main">
   <section class="hero"><div class="wrap">
-    <span class="eyebrow">Free · Browser-local · MP4 &amp; MOV recovery</span>
+    <span class="eyebrow">Open the repair workspace · MP4 &amp; MOV</span>
     <h1>{page['h1']}</h1>
     <p class="hero-lead">{escape(page['lead'])}</p>
-    <div class="trust-strip"><span>No account or payment</span><span>No daily repair quotas</span><span>Processed locally in your browser</span><span>WebCodecs frame verification</span></div>
+    <div class="trust-strip"><span>No account or payment</span><span>No repair credits</span><span>Video processed in your browser</span><span>Separate recovered copy</span></div>
     <div id="repair-workspace" class="workspace-shell" aria-label="Unspool browser video repair workspace">
       <iframe src="/repair/?embed=1" title="Unspool Browser Video Repair Workspace" class="workspace-frame" allow="cross-origin-isolated" loading="eager"></iframe>
     </div>
@@ -935,6 +935,7 @@ def render_page(path: str, page: dict) -> str:
   <meta name="twitter:image:alt" content="Unspool browser-based MP4 and MOV video repair, without uploading the video file">
   <link rel="icon" href="/assets/unspool-mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/site.css">
+  {'<script src="/assets/weekly-experiment.js" defer></script>' if path == "/" else ""}
   {jsonld_for(path, page)}
 </head>
 <body>{header(path)}{main}{footer()}</body>
