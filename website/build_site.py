@@ -944,7 +944,7 @@ def jsonld_for(path: str, page: dict) -> str:
             "mainEntityOfPage": canonical,
             "author": {"@id": f"{BASE_URL}/#org"},
             "publisher": {"@id": f"{BASE_URL}/#org"},
-            "dateModified": LASTMOD,
+            "dateModified": review_date,
             "inLanguage": "en",
             "isPartOf": {"@id": f"{BASE_URL}/#website"},
         }
