@@ -277,13 +277,41 @@ def main() -> int:
         f"{BASE_URL}/sitemap-{group}.xml" for group in expected_groups
     ], "Sitemap index must list exactly core, guides, learning and tools sitemaps."
 
+    # URL lastmod values must reflect recorded page changes, and each sitemap-index
+    # lastmod must reflect the latest route update in that child sitemap.
+    expected_route_lastmods = {
+        "/": "2027-01-02",
+        "/mp4-mov-checker/": "2027-01-01",
+        "/mp4-mov-test-files/": "2027-01-01",
+        "/guides/": "2027-01-02",
+        "/ai-video-repair/": "2027-01-02",
+        "/recovery-evidence/": "2027-01-02",
+    }
+    fallback_route_lastmod = "2026-12-28"
+    index_nodes = sitemap_index.findall("sm:sitemap", NS)
+    actual_index_lastmods = [node.find("sm:lastmod", NS).text for node in index_nodes]
+    expected_index_lastmods = [
+        max(expected_route_lastmods.get(route, fallback_route_lastmod) for route in routes)
+        for routes in expected_groups.values()
+    ]
+    assert actual_index_lastmods == expected_index_lastmods, (
+        f"Sitemap-index lastmod values do not match their child sitemap contents: "
+        f"{actual_index_lastmods}"
+    )
+
     combined_sitemap_urls: list[str] = []
     for group, expected_routes in expected_groups.items():
         child_path = DIST / f"sitemap-{group}.xml"
         assert child_path.is_file(), f"Missing {group} sitemap."
         child = ET.parse(child_path).getroot()
         assert child.tag == "{http://www.sitemaps.org/schemas/sitemap/0.9}urlset"
-        child_urls = [node.text for node in child.findall("sm:url/sm:loc", NS)]
+        url_nodes = child.findall("sm:url", NS)
+        child_urls = [node.find("sm:loc", NS).text for node in url_nodes]
+        child_lastmods = [node.find("sm:lastmod", NS).text for node in url_nodes]
+        expected_lastmods = [
+            expected_route_lastmods.get(route, fallback_route_lastmod) for route in expected_routes
+        ]
+        assert child_lastmods == expected_lastmods, f"Incorrect page lastmod values in {group} sitemap."
         assert child_urls == [BASE_URL + route for route in expected_routes], f"Incorrect routes in {group} sitemap."
         combined_sitemap_urls.extend(child_urls)
 

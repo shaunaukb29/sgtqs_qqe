@@ -14,8 +14,15 @@ DIST = ROOT / "dist"
 BASE_URL = "https://unspoolai.vercel.app"
 INDEXNOW_KEY_FILE = "7f23885eee2c4289a8a7d3839b7d4697.txt"
 LASTMOD = "2026-12-28"  # Substantive editorial review date; do not advance for sitemap-only changes.
-SITEMAP_LASTMOD = "2026-12-31"  # Homepage experiment metadata update date.
-SITEMAP_ROUTE_LASTMOD = {"/mp4-mov-checker/": "2027-01-01", "/mp4-mov-test-files/": "2027-01-01", "/guides/": "2027-01-02", "/ai-video-repair/": "2027-01-02", "/recovery-evidence/": "2027-01-02"}
+SITEMAP_LASTMOD = LASTMOD  # Default to the substantive review date for unchanged routes.
+SITEMAP_ROUTE_LASTMOD = {
+    "/": "2027-01-02",
+    "/mp4-mov-checker/": "2027-01-01",
+    "/mp4-mov-test-files/": "2027-01-01",
+    "/guides/": "2027-01-02",
+    "/ai-video-repair/": "2027-01-02",
+    "/recovery-evidence/": "2027-01-02",
+}
 
 NAV = [
     ("/how-it-works/", "How it works"),
@@ -1047,9 +1054,13 @@ def main() -> None:
     assert set(grouped_routes) == set(PAGES), "Every indexable page must appear in exactly one sitemap group."
 
     sitemap_files: list[str] = []
+    sitemap_lastmods: dict[str, str] = {}
     for group_name, routes in SITEMAP_GROUPS.items():
         filename = f"sitemap-{group_name}.xml"
         sitemap_files.append(filename)
+        sitemap_lastmods[filename] = max(
+            SITEMAP_ROUTE_LASTMOD.get(route, SITEMAP_LASTMOD) for route in routes
+        )
         entries = "\n".join(
             f"  <url><loc>{BASE_URL}{route}</loc><lastmod>{SITEMAP_ROUTE_LASTMOD.get(route, SITEMAP_LASTMOD)}</lastmod></url>"
             for route in routes
@@ -1062,7 +1073,7 @@ def main() -> None:
         )
 
     sitemap_refs = "\n".join(
-        f"  <sitemap><loc>{BASE_URL}/{filename}</loc><lastmod>{SITEMAP_LASTMOD}</lastmod></sitemap>"
+        f"  <sitemap><loc>{BASE_URL}/{filename}</loc><lastmod>{sitemap_lastmods[filename]}</lastmod></sitemap>"
         for filename in sitemap_files
     )
     (DIST / "sitemap.xml").write_text(
