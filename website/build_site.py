@@ -796,7 +796,7 @@ PAGES: dict[str, dict] = {
 <p><strong>Free local MP4/MOV checker.</strong> Select a video below to inspect its container structure in your browser. Unspool reports what it can detect and whether a supported recovery path is available. You decide whether to continue to recovery; diagnosis alone does not modify the source file.</p>
 </div>
 
-<div class="workspace-shell" aria-label="Unspool local MP4 and MOV file checker">
+<div id="repair-workspace" class="workspace-shell" aria-label="Unspool local MP4 and MOV file checker">
   <iframe src="/repair/?embed=1" title="Unspool local MP4 and MOV checker and repair workspace" class="workspace-frame" allow="cross-origin-isolated" loading="eager"></iframe>
 </div>
 
@@ -854,7 +854,7 @@ PAGES: dict[str, dict] = {
 
 <div class="cta-band">
   <div><h2>Ready to inspect your file?</h2><p>Run the real MP4/MOV checker and review the diagnosis before choosing recovery. Free, browser-local and no account required.</p></div>
-  <a class="btn" href="#top">Use the checker above</a>
+  <a class="btn" href="#repair-workspace">Use the checker above</a>
 </div>
 """,
     },
