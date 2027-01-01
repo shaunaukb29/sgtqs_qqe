@@ -20,7 +20,7 @@ ROUTES = [
     "/guides/moov-atom-not-found/", "/guides/recording-interrupted/",
     "/guides/reference-video-for-repair/", "/guides/fragmented-mp4-repair/",
     "/ai-video-repair/", "/ai-corrupted-video-repair/",
-    "/free-ai-video-repair-online/", "/mp4-mov-checker/",
+    "/free-ai-video-repair-online/", "/mp4-mov-checker/", "/mp4-mov-test-files/",
 ]
 NS = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
 
@@ -152,7 +152,7 @@ def main() -> int:
                 assert len(article_nodes) == 1, f"Expected one Article schema node on {route}"
                 article = article_nodes[0]
                 assert article.get("author") == {"@id": f"{BASE_URL}/#org"}, f"Missing Article author on {route}"
-                expected_review_date = "2027-01-01" if route == "/mp4-mov-checker/" else "2026-12-28"
+                expected_review_date = "2027-01-01" if route in {"/mp4-mov-checker/", "/mp4-mov-test-files/"} else "2026-12-28"
                 assert article.get("dateModified") == expected_review_date, f"Missing substantive review date on {route}"
             for payload in parsed_schema:
                 graph_nodes = payload.get("@graph", [])
@@ -234,7 +234,7 @@ def main() -> int:
             "/guides/reference-video-for-repair/", "/guides/fragmented-mp4-repair/",
         ],
         "ai": ["/ai-video-repair/", "/ai-corrupted-video-repair/", "/free-ai-video-repair-online/"],
-        "tools": ["/mp4-mov-checker/"],
+        "tools": ["/mp4-mov-checker/", "/mp4-mov-test-files/"],
     }
     assert sitemap_files == [
         f"{BASE_URL}/sitemap-{group}.xml" for group in expected_groups
@@ -292,11 +292,26 @@ def main() -> int:
         assert "worker-src 'self' blob:" in headers.get("content-security-policy", "")
         assert any(".wasm" in block["source"] for block in config["headers"])
 
-    assert len(ROUTES) == 13
+    assert len(ROUTES) == 14
+    indexnow_key = DIST / "7f23885eee2c4289a8a7d3839b7d4697.txt"
+    assert indexnow_key.is_file(), "IndexNow verification key must be published at the site root."
+    assert indexnow_key.read_text(encoding="utf-8").strip() == "7f23885eee2c4289a8a7d3839b7d4697", "IndexNow key content must match its filename."
     checker_html = document_path("/mp4-mov-checker/").read_text(encoding="utf-8")
     assert 'src="/repair/?embed=1"' in checker_html, "MP4/MOV checker must embed the real workspace."
     assert "Free local MP4/MOV checker" in checker_html
     assert "not uploaded to a remote repair server" in checker_html
+    assert '<script src="/assets/weekly-experiment.js" defer></script>' in checker_html
+    homepage_tracker = (DIST / "index.html").read_text(encoding="utf-8")
+    assert '<script src="/assets/weekly-experiment.js" defer></script>' in homepage_tracker
+
+    samples_html = document_path("/mp4-mov-test-files/").read_text(encoding="utf-8")
+    assert "third-party test fixtures" in samples_html.lower()
+    assert "CC0" in samples_html
+    assert "4f6196621f46dd7ad5a481297d2df9dfb84a1a384741962d406d4b68c2fd325f" in samples_html
+    assert "Healthy MP4 files" in samples_html
+    assert "Healthy MOV files" in samples_html
+    assert "not an Unspool repair result" in samples_html
+    assert 'href="/mp4-mov-checker/"' in samples_html
     print(f"SITE_CHECK_OK: {len(ROUTES)} indexable routes across 4 child sitemaps, unique metadata, valid JSON-LD, internal links/assets, sitemap index, noindex tool route and WASM/deployment headers.")
     return 0
 

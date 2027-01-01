@@ -69,14 +69,47 @@ def main() -> None:
             assert isolated, "Repair iframe is not cross-origin isolated; SharedArrayBuffer cancellation will be unavailable."
             shared_array_buffer = frame.locator("body").evaluate("() => typeof SharedArrayBuffer !== 'undefined'")
             assert shared_array_buffer, "SharedArrayBuffer unavailable inside repair iframe."
+            homepage_events = page.evaluate("() => (window.dataLayer || []).filter(item => item.event === 'unspool_workspace_loaded')")
+            assert homepage_events and homepage_events[-1].get("page_path") == "/", homepage_events
+            assert homepage_events[-1].get("entry_point") == "homepage", homepage_events
+            assert homepage_events[-1].get("experiment_id") == "video_repair_homepage_split_v1", homepage_events
 
+            # Check the homepage and its embedded repair frame while this document is still active.
             desktop_overflow = page.evaluate("() => document.documentElement.scrollWidth > window.innerWidth")
-            assert not desktop_overflow, "Horizontal overflow at desktop width."
+            assert not desktop_overflow, "Homepage has horizontal overflow at desktop width."
             page.set_viewport_size({"width": 390, "height": 844})
             mobile_overflow = page.evaluate("() => document.documentElement.scrollWidth > window.innerWidth")
-            assert not mobile_overflow, "Horizontal overflow at 390px mobile width."
-            inner_mobile_overflow = frame.locator("html").evaluate("el => el.scrollWidth > window.innerWidth")
-            assert not inner_mobile_overflow, "Repair workspace overflows horizontally at 390px."
+            assert not mobile_overflow, "Homepage has horizontal overflow at 390px mobile width."
+            homepage_frame_overflow = frame.locator("html").evaluate("el => el.scrollWidth > window.innerWidth")
+            assert not homepage_frame_overflow, "Homepage repair workspace overflows at 390px."
+            page.set_viewport_size({"width": 1280, "height": 900})
+
+            # The checker is a separate organic entry point but uses the same real repair workspace.
+            page.goto(f"{base_url}/mp4-mov-checker/", wait_until="networkidle")
+            assert "MP4 & MOV File Checker" in page.title()
+            checker_frame = page.frame_locator('iframe[title="Unspool local MP4 and MOV checker and repair workspace"]')
+            checker_frame.locator("#drop-zone").wait_for(state="visible", timeout=15000)
+            checker_event = page.wait_for_function(
+                "() => (window.dataLayer || []).some(item => item.event === 'unspool_workspace_loaded' && item.entry_point === 'mp4_mov_checker' && item.page_path === '/mp4-mov-checker/')",
+                timeout=10000,
+            )
+            checker_events = page.evaluate("() => (window.dataLayer || []).filter(item => item.event === 'unspool_workspace_loaded' && item.entry_point === 'mp4_mov_checker')")
+            assert checker_events, "Checker workspace load was not attributed."
+            assert "experiment_id" not in checker_events[-1], checker_events[-1]
+            assert "experiment_variant" not in checker_events[-1], checker_events[-1]
+            assert "filename" not in checker_events[-1] and "file_name" not in checker_events[-1], checker_events[-1]
+
+            # The checker has its own responsive layout and the same real repair workspace.
+            checker_desktop_overflow = page.evaluate("() => document.documentElement.scrollWidth > window.innerWidth")
+            assert not checker_desktop_overflow, "Checker page has horizontal overflow at desktop width."
+            page.set_viewport_size({"width": 390, "height": 844})
+            checker_mobile_overflow = page.evaluate("() => document.documentElement.scrollWidth > window.innerWidth")
+            assert not checker_mobile_overflow, "Checker page has horizontal overflow at 390px mobile width."
+            checker_frame_overflow = checker_frame.locator("html").evaluate("el => el.scrollWidth > window.innerWidth")
+            assert not checker_frame_overflow, "Checker repair workspace overflows at 390px."
+            page.set_viewport_size({"width": 1280, "height": 900})
+
+
 
             page.goto(f"{base_url}/compatibility/", wait_until="networkidle")
             assert "compatibility" in page.title().lower()

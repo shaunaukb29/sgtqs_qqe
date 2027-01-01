@@ -2,18 +2,26 @@
   "use strict";
 
   const PRODUCT = "unspool";
+  const PAGE_PATH = window.location.pathname;
+  const IS_HOMEPAGE = PAGE_PATH === "/";
+  const ENTRY_POINT = PAGE_PATH === "/mp4-mov-checker/" ? "mp4_mov_checker" : "homepage";
   const VARIANT = "tool_first";
   const dataLayer = (window.dataLayer = window.dataLayer || []);
   const trackedFrames = new WeakSet();
 
   function emit(name, parameters = {}) {
-    dataLayer.push({
+    const event = {
       event: PRODUCT + "_" + name,
-      experiment_id: "video_repair_homepage_split_v1",
-      experiment_variant: VARIANT,
       product: PRODUCT,
+      page_path: PAGE_PATH,
+      entry_point: ENTRY_POINT,
       ...parameters
-    });
+    };
+    if (IS_HOMEPAGE) {
+      event.experiment_id = "video_repair_homepage_split_v1";
+      event.experiment_variant = VARIANT;
+    }
+    dataLayer.push(event);
   }
 
   function bannerKind(element) {

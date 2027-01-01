@@ -12,9 +12,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 DIST = ROOT / "dist"
 BASE_URL = "https://unspoolai.vercel.app"
+INDEXNOW_KEY_FILE = "7f23885eee2c4289a8a7d3839b7d4697.txt"
 LASTMOD = "2026-12-28"  # Substantive editorial review date; do not advance for sitemap-only changes.
 SITEMAP_LASTMOD = "2026-12-31"  # Homepage experiment metadata update date.
-SITEMAP_ROUTE_LASTMOD = {"/mp4-mov-checker/": "2027-01-01"}
+SITEMAP_ROUTE_LASTMOD = {"/mp4-mov-checker/": "2027-01-01", "/mp4-mov-test-files/": "2027-01-01"}
 
 NAV = [
     ("/how-it-works/", "How it works"),
@@ -37,7 +38,7 @@ SITEMAP_GROUPS: dict[str, tuple[str, ...]] = {
         "/ai-corrupted-video-repair/",
         "/free-ai-video-repair-online/",
     ),
-    "tools": ("/mp4-mov-checker/",),
+    "tools": ("/mp4-mov-checker/", "/mp4-mov-test-files/"),
 }
 
 PAGES: dict[str, dict] = {
@@ -53,6 +54,7 @@ PAGES: dict[str, dict] = {
     <h2 id="how-heading">Diagnose, recover, verify, export.</h2>
     <p class="section-intro">Unspool is a browser-based MP4 and MOV file-recovery tool. It uses Rust compiled to WebAssembly, browser-local working storage and a Dedicated Web Worker to process the selected video without sending the video payload to a remote repair server.</p>
     <p class="section-intro">Want a diagnosis before choosing recovery? Use the <a href="/mp4-mov-checker/">free MP4 and MOV file checker</a> to inspect the container locally and see whether an applicable recovery path is available.</p>
+    <p class="section-intro">You can also test the workflow with the public <a href="/mp4-mov-test-files/">MP4/MOV sample files and damaged test cases</a>.</p>
     <div class="grid-3">
       <article class="card"><span class="card-num">01 · DIAGNOSE</span><h3>Inspect the container</h3><p>Identify supported MP4/MOV structures and look for missing movie metadata, sample indexes that extend beyond the file, or incomplete fragmented MP4 data.</p></article>
       <article class="card"><span class="card-num">02 · RECOVER</span><h3>Choose a compatible method</h3><p>Use a remux or fragment-trimming path when the surviving structure allows it, or profile/reference-assisted scanning for selected missing-index cases.</p></article>
@@ -800,6 +802,8 @@ PAGES: dict[str, dict] = {
   <iframe src="/repair/?embed=1" title="Unspool local MP4 and MOV checker and repair workspace" class="workspace-frame" allow="cross-origin-isolated" loading="eager"></iframe>
 </div>
 
+<p>Need a repeatable input? Use the <a href="/mp4-mov-test-files/">MP4 and MOV sample-file library</a> to download a deliberately truncated MP4 and healthy container/codec test fixtures.</p>
+
 <h2>What the MP4/MOV checker looks for</h2>
 <p>MP4 and MOV are containers. They organise encoded audio and video alongside the metadata that describes tracks, timing and sample locations. A file can contain media bytes but still fail to open when the metadata that tells a player how to interpret those bytes is missing or inconsistent.</p>
 <p>Unspool parses supported container structures locally, including common boxes such as <code>ftyp</code>, <code>moov</code> and <code>mdat</code>, plus fragmented MP4 structures such as <code>moof</code>. The diagnostic workflow can identify cases represented by the supported recovery paths, including missing movie metadata, sample indexes that point beyond the available file and incomplete trailing fragmented-MP4 data.</p>
@@ -858,6 +862,77 @@ PAGES: dict[str, dict] = {
 </div>
 """,
     },
+    "/mp4-mov-test-files/": {
+        "title": "Free MP4 & MOV Test Files for Repair Testing | Unspool",
+        "description": "Download public MP4 and MOV test files, including a deliberately truncated MP4, fragmented MP4 and healthy MOV samples. Check files locally with Unspool.",
+        "h1": "MP4 and MOV sample files for video-repair testing",
+        "lead": "Use these public sample videos to explore MP4/MOV container behaviour and test the Unspool checker with repeatable inputs. The collection separates one deliberately truncated MP4 from healthy files with unusual but valid structures, so you can see the difference between corruption, container layout and codec variation.",
+        "type": "article",
+        "crumb": "MP4/MOV test files",
+        "review_date": "2027-01-01",
+        "reviewed_display": "1 January 2027",
+        "body": r"""<div class="callout">
+<p><strong>These are third-party test fixtures, not recordings repaired or created by Unspool.</strong> The files are hosted by SampleFiles.com. Its sample pages identify the fixtures below as CC0/public-use test files and publish their characteristics; download from the original host and check the listed SHA-256 where one is available. <a href="https://samplefiles.com/edge-cases/corrupt/" target="_blank" rel="noopener noreferrer">See the source's corrupt-file collection</a> and <a href="https://samplefiles.com/edge-cases/video/" target="_blank" rel="noopener noreferrer">healthy video edge-case collection</a>.</p>
+</div>
+
+<h2>Start with the deliberately damaged MP4</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Sample</th><th>What is unusual</th><th>How to use it</th></tr></thead>
+<tbody>
+<tr><td><strong>Truncated MP4</strong><br><a href="https://samplefiles-cdn.com/edge-cases/corrupt/truncated.mp4" target="_blank" rel="noopener noreferrer">Download MP4 · 532 KB</a><br><a href="https://samplefiles.com/edge-cases/corrupt/truncated-mp4/" target="_blank" rel="noopener noreferrer">Source details and checksum</a></td><td>SampleFiles describes this as the first part of a fast-start MP4: the <code>moov</code> index remains, but part of the media data is missing. Players may stop before the expected end.</td><td>Use it to observe how a checker handles a file with an intact index but truncated media. A supported recovery may preserve complete samples that remain; it cannot recreate the missing tail.</td></tr>
+</tbody></table></div>
+<p><strong>Published SHA-256:</strong> <code>4f6196621f46dd7ad5a481297d2df9dfb84a1a384741962d406d4b68c2fd325f</code>. The source lists the file as 544,786 bytes and CC0. These are the source publisher's fixture details, not an Unspool repair result.</p>
+
+<h2>Healthy MP4 files with different container layouts</h2>
+<p>These samples are intentionally valid. A checker should not label a file as corrupted merely because its MP4 layout differs from the most common fast-start arrangement.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Healthy sample</th><th>Published properties</th><th>Useful check</th></tr></thead>
+<tbody>
+<tr><td><strong>Fragmented MP4 (fMP4)</strong><br><a href="https://samplefiles-cdn.com/edge-cases/video/fragmented.mp4" target="_blank" rel="noopener noreferrer">Download MP4 · 2.6 MB</a><br><a href="https://samplefiles.com/edge-cases/video/fragmented/" target="_blank" rel="noopener noreferrer">Source details</a></td><td>1280×720, 10 seconds, H.264 video, AAC audio; uses repeated <code>moof</code>/<code>mdat</code> fragments.</td><td>Check how the workflow recognises a valid fragmented MP4. Fragmented structure alone does not mean the file is damaged.</td></tr>
+<tr><td><strong>MP4 with the <code>moov</code> atom at the end</strong><br><a href="https://samplefiles-cdn.com/edge-cases/video/moov-at-end.mp4" target="_blank" rel="noopener noreferrer">Download MP4 · 2.6 MB</a><br><a href="https://samplefiles.com/edge-cases/video/moov-at-end/" target="_blank" rel="noopener noreferrer">Source details</a></td><td>1280×720, 10 seconds, H.264 video, AAC audio; the movie index follows the media data.</td><td>Distinguish a valid index-at-end layout from a missing or truncated <code>moov</code> atom.</td></tr>
+<tr><td><strong>60 fps MP4</strong><br><a href="https://samplefiles-cdn.com/edge-cases/video/60fps.mp4" target="_blank" rel="noopener noreferrer">Download MP4 · 3.1 MB</a><br><a href="https://samplefiles.com/edge-cases/video/60fps/" target="_blank" rel="noopener noreferrer">Source details</a></td><td>1280×720, 10 seconds, H.264 video at 60 fps, AAC audio.</td><td>Use it as a higher-frame-rate input. It is not a corrupted-file sample.</td></tr>
+<tr><td><strong>MP4 without an audio track</strong><br><a href="https://samplefiles-cdn.com/edge-cases/video/no-audio.mp4" target="_blank" rel="noopener noreferrer">Download MP4 · 2.5 MB</a><br><a href="https://samplefiles.com/edge-cases/video/no-audio/" target="_blank" rel="noopener noreferrer">Source details</a></td><td>1280×720, 10 seconds, H.264 video and no audio track.</td><td>Check whether the file is handled as a valid video-only recording rather than incorrectly treated as corrupted because it has no sound stream.</td></tr>
+</tbody></table></div>
+
+<h2>Healthy MOV files for a baseline test</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Sample</th><th>Published properties</th><th>Useful check</th></tr></thead>
+<tbody>
+<tr><td><strong>MOV 1080p, 30 seconds, H.264</strong><br><a href="https://samplefiles-cdn.com/video/mov/sample-1080p-30s.mov" target="_blank" rel="noopener noreferrer">Download MOV · 23.3 MB</a><br><a href="https://samplefiles.com/video/mov/sample-1080p-30s/" target="_blank" rel="noopener noreferrer">Source details</a></td><td>1920×1080, 30 seconds, H.264 video, AAC stereo audio, 30 fps.</td><td>A baseline MOV file with a common H.264/AAC combination. Use it to see whether the file imports and the browser can inspect its structure.</td></tr>
+<tr><td><strong>MOV with ProRes 4444 and alpha</strong><br><a href="https://samplefiles-cdn.com/video/mov/sample-prores-4444-alpha-1080p-3s.mov" target="_blank" rel="noopener noreferrer">Download MOV · 11.6 MB</a><br><a href="https://samplefiles.com/video/mov/sample-prores-4444-alpha/" target="_blank" rel="noopener noreferrer">Source details</a></td><td>1920×1080, 3 seconds, ProRes 4444 with alpha. The source notes browser playback limitations for this codec.</td><td>An advanced codec-boundary fixture. A browser decoder limitation is not proof that the MOV is corrupt or that its media data is damaged.</td></tr>
+</tbody></table></div>
+
+<h2>Empty MP4: test the simplest failure path</h2>
+<p><a href="https://samplefiles-cdn.com/edge-cases/empty/zero-byte.mp4" target="_blank" rel="noopener noreferrer">Download the zero-byte MP4 fixture</a> from the <a href="https://samplefiles.com/edge-cases/" target="_blank" rel="noopener noreferrer">SampleFiles edge-case collection</a>. It contains no video data. A useful checker should identify an empty file clearly rather than treating it as a recoverable container or implying it can reconstruct missing footage.</p>
+
+<h2>How to use the files with Unspool</h2>
+<ol>
+<li><strong>Download a fixture from its original host.</strong> Begin with the truncated MP4 if you want to explore a deliberately damaged file. Use the healthy fragmented MP4 or MOV sample as a baseline.</li>
+<li><strong>Keep the file unchanged.</strong> These downloads are test inputs. Do not edit or re-encode them before the first check, otherwise the test condition may change.</li>
+<li><strong>Open the <a href="/mp4-mov-checker/">free MP4/MOV checker</a>.</strong> Select the downloaded file. The selected video is processed locally in your browser.</li>
+<li><strong>Read the diagnosis before attempting recovery.</strong> A healthy file, an unsupported codec, a truncated media stream and a missing container index are different conditions. Do not expect every sample in this library to trigger a repair option.</li>
+<li><strong>If recovery is offered, review its explanation.</strong> Unspool may preserve complete samples that remain in a supported file. It cannot restore media bytes that were never written or are absent from the file.</li>
+<li><strong>Check any output independently.</strong> A generated file and sampled browser decoding do not guarantee that every frame, track or audio sample is intact.</li>
+</ol>
+
+<h2>What these sample files do not prove</h2>
+<ul>
+<li>They do not prove that Unspool has repaired each file. The source publisher's independent checks and fixture descriptions are not Unspool test results.</li>
+<li>They do not represent every type of camera, phone, drone, dashcam or editing-software recording.</li>
+<li>They do not establish a recovery rate or guarantee that real-world damaged recordings can be repaired.</li>
+<li>They do not replace a backup. Keep the original recording and work from a copy whenever possible.</li>
+</ul>
+
+<div class="cta-band">
+  <div><h2>Have a damaged MP4 or MOV of your own?</h2><p>Run the free browser-local diagnosis, review the detected issue and choose whether to attempt supported recovery.</p></div>
+  <a class="btn" href="/mp4-mov-checker/">Check a video file</a>
+</div>
+
+<h2>Source and licensing notes</h2>
+<p>SampleFiles.com identifies the linked files as CC0/public-use fixtures on their individual file pages and states that its public samples are generated for testing and independently checked. Unspool links to the original downloads rather than re-hosting the files. File descriptions, sizes and checksums are reproduced as source-publisher metadata; confirm the current details on the original page before using a fixture in a formal test. See <a href="https://samplefiles.com/edge-cases/corrupt/" target="_blank" rel="noopener noreferrer">corrupt-file samples</a>, <a href="https://samplefiles.com/edge-cases/video/" target="_blank" rel="noopener noreferrer">tricky video samples</a>, <a href="https://samplefiles.com/video/mov/" target="_blank" rel="noopener noreferrer">MOV samples</a> and the <a href="https://samplefiles.com/license/" target="_blank" rel="noopener noreferrer">SampleFiles license page</a>.</p>
+<p>Unspool is not affiliated with SampleFiles.com. The third-party files are provided as convenient test inputs; they are not endorsements, compatibility certifications or official Unspool benchmarks.</p>
+""",
+    },
 }
 
 
@@ -878,7 +953,7 @@ def footer() -> str:
     return """<footer class="site-footer"><div class="wrap">
   <div class="footer-grid">
     <div class="footer-brand"><img src="/assets/unspool-logo.svg" alt="Unspool"><p>Free browser-local MP4 and MOV video recovery. The selected video is processed on your device, with honest verification limits.</p></div>
-    <div><h3>Product</h3><a href="/#repair-workspace">Repair workspace</a><a href="/mp4-mov-checker/">MP4/MOV file checker</a><a href="/how-it-works/">How it works</a><a href="/compatibility/">Compatibility</a><a href="/recovery-evidence/">Recovery evidence</a><a href="/about/">About Unspool</a></div>
+    <div><h3>Product</h3><a href="/#repair-workspace">Repair workspace</a><a href="/mp4-mov-checker/">MP4/MOV file checker</a><a href="/mp4-mov-test-files/">MP4/MOV test files</a><a href="/how-it-works/">How it works</a><a href="/compatibility/">Compatibility</a><a href="/recovery-evidence/">Recovery evidence</a><a href="/about/">About Unspool</a></div>
     <div><h3>Repair guides</h3><a href="/guides/moov-atom-not-found/">Moov atom not found</a><a href="/guides/recording-interrupted/">Interrupted recording</a><a href="/guides/reference-video-for-repair/">Reference video guide</a><a href="/guides/fragmented-mp4-repair/">Fragmented MP4 repair</a></div>
     <div><h3>Learn</h3><a href="/ai-video-repair/">AI video repair explained</a><a href="/ai-corrupted-video-repair/">AI corrupted video repair</a><a href="/free-ai-video-repair-online/">Free online options</a></div>
   </div>
@@ -1017,7 +1092,7 @@ def render_page(path: str, page: dict) -> str:
   <meta name="twitter:image:alt" content="Unspool browser-based MP4 and MOV video repair, without uploading the video file">
   <link rel="icon" href="/assets/unspool-mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/site.css">
-  {'<script src="/assets/weekly-experiment.js" defer></script>' if path == "/" else ""}
+  {'<script src="/assets/weekly-experiment.js" defer></script>' if path in {"/", "/mp4-mov-checker/"} else ""}
   {jsonld_for(path, page)}
 </head>
 <body>{header(path)}{main}{footer()}</body>
@@ -1030,6 +1105,10 @@ def main() -> None:
         shutil.rmtree(DIST)
     DIST.mkdir(parents=True, exist_ok=True)
     shutil.copytree(ROOT / "assets", DIST / "assets")
+    indexnow_key_path = ROOT / INDEXNOW_KEY_FILE
+    if indexnow_key_path.read_text(encoding="utf-8").strip() != INDEXNOW_KEY_FILE.removesuffix(".txt"):
+        raise RuntimeError("IndexNow key file content does not match its filename")
+    shutil.copy2(indexnow_key_path, DIST / INDEXNOW_KEY_FILE)
     shutil.copytree(ROOT / "repair", DIST / "repair")
 
     for path, page in PAGES.items():
