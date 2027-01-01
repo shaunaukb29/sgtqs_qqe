@@ -20,7 +20,7 @@ ROUTES = [
     "/guides/moov-atom-not-found/", "/guides/recording-interrupted/",
     "/guides/reference-video-for-repair/", "/guides/fragmented-mp4-repair/",
     "/ai-video-repair/", "/ai-corrupted-video-repair/",
-    "/free-ai-video-repair-online/",
+    "/free-ai-video-repair-online/", "/mp4-mov-checker/",
 ]
 NS = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
 
@@ -152,7 +152,8 @@ def main() -> int:
                 assert len(article_nodes) == 1, f"Expected one Article schema node on {route}"
                 article = article_nodes[0]
                 assert article.get("author") == {"@id": f"{BASE_URL}/#org"}, f"Missing Article author on {route}"
-                assert article.get("dateModified") == "2026-12-28", f"Missing substantive review date on {route}"
+                expected_review_date = "2027-01-01" if route == "/mp4-mov-checker/" else "2026-12-28"
+                assert article.get("dateModified") == expected_review_date, f"Missing substantive review date on {route}"
             for payload in parsed_schema:
                 graph_nodes = payload.get("@graph", [])
                 assert any(node.get("@type") == "Organization" and node.get("@id") == f"{BASE_URL}/#org" for node in graph_nodes), f"Missing Organization schema on {route}"
@@ -233,6 +234,7 @@ def main() -> int:
             "/guides/reference-video-for-repair/", "/guides/fragmented-mp4-repair/",
         ],
         "ai": ["/ai-video-repair/", "/ai-corrupted-video-repair/", "/free-ai-video-repair-online/"],
+        "tools": ["/mp4-mov-checker/"],
     }
     assert sitemap_files == [
         f"{BASE_URL}/sitemap-{group}.xml" for group in expected_groups
@@ -248,7 +250,7 @@ def main() -> int:
         assert child_urls == [BASE_URL + route for route in expected_routes], f"Incorrect routes in {group} sitemap."
         combined_sitemap_urls.extend(child_urls)
 
-    assert combined_sitemap_urls == [BASE_URL + route for route in ROUTES], "Child sitemaps must cover all 12 indexable routes."
+    assert combined_sitemap_urls == [BASE_URL + route for route in ROUTES], "Child sitemaps must cover all 13 indexable routes."
     assert len(combined_sitemap_urls) == len(set(combined_sitemap_urls)), "A route appears in multiple child sitemaps."
     robots = (DIST / "robots.txt").read_text(encoding="utf-8")
     assert f"Sitemap: {BASE_URL}/sitemap.xml" in robots
@@ -290,8 +292,12 @@ def main() -> int:
         assert "worker-src 'self' blob:" in headers.get("content-security-policy", "")
         assert any(".wasm" in block["source"] for block in config["headers"])
 
-    assert len(ROUTES) == 12
-    print(f"SITE_CHECK_OK: {len(ROUTES)} indexable routes across 3 child sitemaps, unique metadata, valid JSON-LD, internal links/assets, sitemap index, noindex tool route and WASM/deployment headers.")
+    assert len(ROUTES) == 13
+    checker_html = document_path("/mp4-mov-checker/").read_text(encoding="utf-8")
+    assert 'src="/repair/?embed=1"' in checker_html, "MP4/MOV checker must embed the real workspace."
+    assert "Free local MP4/MOV checker" in checker_html
+    assert "not uploaded to a remote repair server" in checker_html
+    print(f"SITE_CHECK_OK: {len(ROUTES)} indexable routes across 4 child sitemaps, unique metadata, valid JSON-LD, internal links/assets, sitemap index, noindex tool route and WASM/deployment headers.")
     return 0
 
 

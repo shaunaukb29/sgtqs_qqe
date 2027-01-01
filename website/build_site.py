@@ -14,12 +14,14 @@ DIST = ROOT / "dist"
 BASE_URL = "https://unspoolai.vercel.app"
 LASTMOD = "2026-12-28"  # Substantive editorial review date; do not advance for sitemap-only changes.
 SITEMAP_LASTMOD = "2026-12-31"  # Homepage experiment metadata update date.
+SITEMAP_ROUTE_LASTMOD = {"/mp4-mov-checker/": "2027-01-01"}
 
 NAV = [
     ("/how-it-works/", "How it works"),
     ("/compatibility/", "Compatibility"),
     ("/recovery-evidence/", "Evidence"),
     ("/guides/moov-atom-not-found/", "Guides"),
+    ("/mp4-mov-checker/", "MP4/MOV checker"),
 ]
 
 SITEMAP_GROUPS: dict[str, tuple[str, ...]] = {
@@ -35,6 +37,7 @@ SITEMAP_GROUPS: dict[str, tuple[str, ...]] = {
         "/ai-corrupted-video-repair/",
         "/free-ai-video-repair-online/",
     ),
+    "tools": ("/mp4-mov-checker/",),
 }
 
 PAGES: dict[str, dict] = {
@@ -49,6 +52,7 @@ PAGES: dict[str, dict] = {
   <div class="wrap">
     <h2 id="how-heading">Diagnose, recover, verify, export.</h2>
     <p class="section-intro">Unspool is a browser-based MP4 and MOV file-recovery tool. It uses Rust compiled to WebAssembly, browser-local working storage and a Dedicated Web Worker to process the selected video without sending the video payload to a remote repair server.</p>
+    <p class="section-intro">Want a diagnosis before choosing recovery? Use the <a href="/mp4-mov-checker/">free MP4 and MOV file checker</a> to inspect the container locally and see whether an applicable recovery path is available.</p>
     <div class="grid-3">
       <article class="card"><span class="card-num">01 · DIAGNOSE</span><h3>Inspect the container</h3><p>Identify supported MP4/MOV structures and look for missing movie metadata, sample indexes that extend beyond the file, or incomplete fragmented MP4 data.</p></article>
       <article class="card"><span class="card-num">02 · RECOVER</span><h3>Choose a compatible method</h3><p>Use a remux or fragment-trimming path when the surviving structure allows it, or profile/reference-assisted scanning for selected missing-index cases.</p></article>
@@ -779,6 +783,81 @@ PAGES: dict[str, dict] = {
 """,
     },
 
+    "/mp4-mov-checker/": {
+        "title": "Free MP4 & MOV File Checker Online | Unspool",
+        "description": "Check an MP4 or MOV for structural problems locally in your browser. See whether Unspool detects a supported recovery path — free, with no video upload.",
+        "h1": "Check an MP4 or MOV file before you repair it.",
+        "lead": "Use Unspool's free browser-local MP4/MOV checker to inspect a file's container and see whether it appears healthy, contains a supported structural issue, needs a compatible reference or falls outside the current workflow. Diagnosis happens before recovery and does not change your original file.",
+        "type": "article",
+        "crumb": "MP4/MOV file checker",
+        "review_date": "2027-01-01",
+        "reviewed_display": "1 January 2027",
+        "body": r"""<div class="callout">
+<p><strong>Free local MP4/MOV checker.</strong> Select a video below to inspect its container structure in your browser. Unspool reports what it can detect and whether a supported recovery path is available. You decide whether to continue to recovery; diagnosis alone does not modify the source file.</p>
+</div>
+
+<div class="workspace-shell" aria-label="Unspool local MP4 and MOV file checker">
+  <iframe src="/repair/?embed=1" title="Unspool local MP4 and MOV checker and repair workspace" class="workspace-frame" allow="cross-origin-isolated" loading="eager"></iframe>
+</div>
+
+<h2>What the MP4/MOV checker looks for</h2>
+<p>MP4 and MOV are containers. They organise encoded audio and video alongside the metadata that describes tracks, timing and sample locations. A file can contain media bytes but still fail to open when the metadata that tells a player how to interpret those bytes is missing or inconsistent.</p>
+<p>Unspool parses supported container structures locally, including common boxes such as <code>ftyp</code>, <code>moov</code> and <code>mdat</code>, plus fragmented MP4 structures such as <code>moof</code>. The diagnostic workflow can identify cases represented by the supported recovery paths, including missing movie metadata, sample indexes that point beyond the available file and incomplete trailing fragmented-MP4 data.</p>
+<p>This is a structural check, not a promise that every codec, media stream or file damage pattern can be repaired. A file may be structurally readable but use a codec that the current browser cannot decode. A file may also contain missing or overwritten media bytes that no container rebuild can recreate.</p>
+
+<h2>How to understand the diagnosis</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Result in the workspace</th><th>What it means</th><th>Next step</th></tr></thead>
+<tbody>
+<tr><td><strong>Healthy</strong></td><td>The checker did not find a supported structural fault that requires one of the current repair paths. This does not guarantee playback in every application or prove that every frame and audio sample is intact.</td><td>Try a player that supports the file's codec, and compare the expected duration and tracks.</td></tr>
+<tr><td><strong>Repairable</strong></td><td>A supported structural issue was detected and the workflow identified a method that does not require a reference clip. A remux or other supported reconstruction may make surviving samples accessible.</td><td>Review the explanation, then choose whether to attempt recovery. Missing frames beyond a truncated file cannot be recreated.</td></tr>
+<tr><td><strong>Reference required</strong></td><td>The file appears to need missing-index reconstruction. Unspool tries applicable built-in profiles first; if none matches, a healthy reference with closely matching camera and recording settings may be needed.</td><td>Read the <a href="/guides/reference-video-for-repair/">reference-video guide</a> before selecting a donor recording.</td></tr>
+<tr><td><strong>Unsupported</strong></td><td>The file structure or recovery scenario does not match the current supported workflow. This is not proof that the recording is permanently lost.</td><td>Check the <a href="/compatibility/">compatibility notes</a> and preserve the original for another recovery route.</td></tr>
+</tbody></table></div>
+
+<h2>How to check a damaged MP4 or MOV safely</h2>
+<ol>
+<li><strong>Keep an untouched original.</strong> If the video came from a memory card or camera, do not format the card, record more footage to it or overwrite the only copy.</li>
+<li><strong>Choose a copy when possible.</strong> If the storage device reads reliably, copy the damaged MP4/MOV to another drive and select that copy in the checker. If the card disconnects or reports read errors, stop repeated attempts.</li>
+<li><strong>Select the file in the workspace.</strong> Unspool imports it into browser-managed working storage, then runs the container diagnosis locally.</li>
+<li><strong>Read the detected issue and method.</strong> The checker explains whether the file looks healthy, whether a supported method is available, or whether a reference clip may be required.</li>
+<li><strong>Decide whether to continue.</strong> A diagnosis is not a repair. Recovery is a separate step that you choose to start after reviewing the suggested method.</li>
+<li><strong>Check any output carefully.</strong> Unspool parses the recovered container and attempts sampled decoding through WebCodecs. Sampled checks are useful but do not prove that the entire recording is flawless.</li>
+</ol>
+
+<h2>Does the checker upload your video?</h2>
+<p>The selected video payload is processed in your browser using browser-managed storage, a WebAssembly recovery engine and a Dedicated Web Worker. It is not uploaded to a remote repair server for diagnosis or recovery. The website still makes normal network requests to load its page, scripts, WebAssembly and other assets; “local processing” refers to the selected video data, not the absence of all network traffic.</p>
+<p>The original file on your device is not overwritten. Unspool uses a separate working copy and exports a separate recovered file. Browser storage quota, available memory, processor speed and codec support still affect practical file size and processing reliability. There is no service-imposed repair quota, but that is not a claim of unlimited browser capacity.</p>
+
+<h2>Checker versus repair: what is the difference?</h2>
+<p>A checker inspects a file and reports the structural condition it can observe. A repair attempt uses a method intended for a specific supported condition. Unspool combines both steps in one workflow so the diagnosis can guide the next action without asking you to upload your file to a separate service.</p>
+<p>For example, a supported truncated classic MP4/MOV may be remuxed around complete samples that remain. A fragmented MP4 with an incomplete trailing fragment may allow complete earlier fragments to be retained while the unfinished tail is omitted. A missing <code>moov</code> index may need a built-in profile or compatible healthy reference. These are different situations and they do not have identical outcomes.</p>
+
+<h2>What an MP4/MOV checker cannot prove</h2>
+<ul>
+<li>It cannot reconstruct encoded video or audio bytes that were never written, deleted or overwritten.</li>
+<li>It cannot repair a physically failing memory card or recover unreadable storage sectors.</li>
+<li>It cannot guarantee that a file will play in every browser or media player; codec and profile support vary.</li>
+<li>It cannot establish full-file correctness from a few sampled decoded frames.</li>
+<li>It cannot turn every unsupported container, codec or damage pattern into a supported one.</li>
+</ul>
+<p>If the checker reports a healthy structure but your video still will not play, the issue may be codec support, a damaged media stream or a problem in the playback application rather than the container structure. See the <a href="/compatibility/">format and browser compatibility page</a> and the <a href="/how-it-works/">repair workflow explanation</a>.</p>
+
+<h2>Related MP4 and MOV troubleshooting guides</h2>
+<ul>
+<li><a href="/guides/moov-atom-not-found/">“Moov atom not found”</a> — understand missing movie metadata and reference-assisted recovery.</li>
+<li><a href="/guides/recording-interrupted/">Interrupted recording recovery</a> — protect a video after battery loss, shutdown or a failed write.</li>
+<li><a href="/guides/fragmented-mp4-repair/">Fragmented MP4 repair</a> — learn what happens when a final fragment is incomplete.</li>
+<li><a href="/guides/reference-video-for-repair/">Choosing a reference video</a> — match a healthy donor clip to the damaged recording.</li>
+<li><a href="/recovery-evidence/">Recovery evidence</a> — review the test cases, verification methods and known limitations.</li>
+</ul>
+
+<div class="cta-band">
+  <div><h2>Ready to inspect your file?</h2><p>Run the real MP4/MOV checker and review the diagnosis before choosing recovery. Free, browser-local and no account required.</p></div>
+  <a class="btn" href="#top">Use the checker above</a>
+</div>
+""",
+    },
 }
 
 
@@ -799,7 +878,7 @@ def footer() -> str:
     return """<footer class="site-footer"><div class="wrap">
   <div class="footer-grid">
     <div class="footer-brand"><img src="/assets/unspool-logo.svg" alt="Unspool"><p>Free browser-local MP4 and MOV video recovery. The selected video is processed on your device, with honest verification limits.</p></div>
-    <div><h3>Product</h3><a href="/#repair-workspace">Repair workspace</a><a href="/how-it-works/">How it works</a><a href="/compatibility/">Compatibility</a><a href="/recovery-evidence/">Recovery evidence</a><a href="/about/">About Unspool</a></div>
+    <div><h3>Product</h3><a href="/#repair-workspace">Repair workspace</a><a href="/mp4-mov-checker/">MP4/MOV file checker</a><a href="/how-it-works/">How it works</a><a href="/compatibility/">Compatibility</a><a href="/recovery-evidence/">Recovery evidence</a><a href="/about/">About Unspool</a></div>
     <div><h3>Repair guides</h3><a href="/guides/moov-atom-not-found/">Moov atom not found</a><a href="/guides/recording-interrupted/">Interrupted recording</a><a href="/guides/reference-video-for-repair/">Reference video guide</a><a href="/guides/fragmented-mp4-repair/">Fragmented MP4 repair</a></div>
     <div><h3>Learn</h3><a href="/ai-video-repair/">AI video repair explained</a><a href="/ai-corrupted-video-repair/">AI corrupted video repair</a><a href="/free-ai-video-repair-online/">Free online options</a></div>
   </div>
@@ -809,6 +888,7 @@ def footer() -> str:
 
 def jsonld_for(path: str, page: dict) -> str:
     canonical = BASE_URL + path
+    review_date = page.get("review_date", LASTMOD)
     organization = {
         "@type": "Organization",
         "@id": f"{BASE_URL}/#org",
@@ -850,7 +930,7 @@ def jsonld_for(path: str, page: dict) -> str:
             "name": page["h1"],
             "description": page["description"],
             "url": canonical,
-            "dateModified": LASTMOD,
+            "dateModified": review_date,
             "inLanguage": "en",
             "publisher": {"@id": f"{BASE_URL}/#org"},
             "mainEntity": {"@id": f"{BASE_URL}/#org"},
@@ -876,6 +956,7 @@ def jsonld_for(path: str, page: dict) -> str:
 
 def render_page(path: str, page: dict) -> str:
     canonical = BASE_URL + path
+    reviewed_display = page.get("reviewed_display", "28 December 2026")
     title = escape(page["title"])
     desc = escape(page["description"])
     verification_meta = '<meta name="google-site-verification" content="FwgoslkSBMbkNewUtM7tPOcwkoz7EQWKFT5BbkfiUBA">' if path == "/" else ""
@@ -898,7 +979,7 @@ def render_page(path: str, page: dict) -> str:
     <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> / <span>{escape(page['crumb'])}</span></nav>
     <h1>{escape(page['h1'])}</h1>
     <p class="hero-lead">{escape(page['lead'])}</p>
-    <p class="article-meta">Published by <a href="/about/">Unspool project</a> · Reviewed against the current published repair workflow and test records on 28 December 2026 · <a href="/about/#editorial-standards">Editorial standards</a></p>
+    <p class="article-meta">Published by <a href="/about/">Unspool project</a> · Reviewed against the current published repair workflow and test records on {reviewed_display} · <a href="/about/#editorial-standards">Editorial standards</a></p>
   </div></section>
   <article class="article-body"><div class="wrap wrap--narrow">{page['body']}</div></article>
 </main>"""
@@ -972,7 +1053,7 @@ def main() -> None:
         filename = f"sitemap-{group_name}.xml"
         sitemap_files.append(filename)
         entries = "\n".join(
-            f"  <url><loc>{BASE_URL}{route}</loc><lastmod>{SITEMAP_LASTMOD}</lastmod></url>"
+            f"  <url><loc>{BASE_URL}{route}</loc><lastmod>{SITEMAP_ROUTE_LASTMOD.get(route, SITEMAP_LASTMOD)}</lastmod></url>"
             for route in routes
         )
         (DIST / filename).write_text(
