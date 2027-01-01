@@ -17,10 +17,9 @@ DIST = ROOT / "website" / "dist"
 BASE_URL = "https://unspoolai.vercel.app"
 ROUTES = [
     "/", "/how-it-works/", "/compatibility/", "/recovery-evidence/", "/about/",
-    "/guides/moov-atom-not-found/", "/guides/recording-interrupted/",
+    "/guides/", "/guides/moov-atom-not-found/", "/guides/recording-interrupted/",
     "/guides/reference-video-for-repair/", "/guides/fragmented-mp4-repair/",
-    "/ai-video-repair/", "/ai-corrupted-video-repair/",
-    "/free-ai-video-repair-online/", "/mp4-mov-checker/", "/mp4-mov-test-files/",
+    "/ai-video-repair/", "/mp4-mov-checker/", "/mp4-mov-test-files/",
 ]
 NS = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
 
@@ -152,7 +151,14 @@ def main() -> int:
                 assert len(article_nodes) == 1, f"Expected one Article schema node on {route}"
                 article = article_nodes[0]
                 assert article.get("author") == {"@id": f"{BASE_URL}/#org"}, f"Missing Article author on {route}"
-                expected_review_date = "2027-01-01" if route in {"/mp4-mov-checker/", "/mp4-mov-test-files/"} else "2026-12-28"
+                review_dates = {
+                    "/mp4-mov-checker/": "2027-01-01",
+                    "/mp4-mov-test-files/": "2027-01-01",
+                    "/guides/": "2027-01-02",
+                    "/ai-video-repair/": "2027-01-02",
+                    "/recovery-evidence/": "2027-01-02",
+                }
+                expected_review_date = review_dates.get(route, "2026-12-28")
                 assert article.get("dateModified") == expected_review_date, f"Missing substantive review date on {route}"
             for payload in parsed_schema:
                 graph_nodes = payload.get("@graph", [])
@@ -207,11 +213,9 @@ def main() -> int:
         minimum_words = 600 if route == "/" else 450
         assert word_count >= minimum_words, f"Thin indexable page: {route} ({word_count} words; expected at least {minimum_words})"
 
-    # Keep the three AI-query landing pages useful, distinct and explicit about product scope.
+    # Keep one accurate AI-intent explainer; do not split it into near-duplicate pages.
     intent_pages = {
         "/ai-video-repair/": ("visual enhancement", "structural recovery", "does not use ai"),
-        "/ai-corrupted-video-repair/": ("truncated", "moov", "reference recording", "does not use ai"),
-        "/free-ai-video-repair-online/": ("no account", "no credits", "locally in your browser", "does not use ai"),
     }
     for route, required_phrases in intent_pages.items():
         page_html = document_path(route).read_text(encoding="utf-8")
@@ -224,21 +228,54 @@ def main() -> int:
         internal_links = re.findall(r'href="/[^"]+"', page_html)
         assert len(internal_links) >= 3, f"AI-intent page is not sufficiently connected internally: {route}"
 
+    guides_html = document_path("/guides/").read_text(encoding="utf-8")
+    for required_guide in (
+        "/guides/moov-atom-not-found/",
+        "/guides/recording-interrupted/",
+        "/guides/reference-video-for-repair/",
+        "/guides/fragmented-mp4-repair/",
+        "/mp4-mov-checker/",
+        "/mp4-mov-test-files/",
+        "/recovery-evidence/",
+    ):
+        assert f'href="{required_guide}"' in guides_html, f"Guides hub is missing a useful route: {required_guide}"
+
+    for stale_route in ("/ai-corrupted-video-repair/", "/free-ai-video-repair-online/"):
+        for route in ROUTES:
+            html = document_path(route).read_text(encoding="utf-8")
+            assert f'href="{stale_route}"' not in html, f"Stale internal link to consolidated page {stale_route} in {route}"
+
+    expected_redirects = {
+        "/ai-corrupted-video-repair": "/ai-video-repair/",
+        "/ai-corrupted-video-repair/": "/ai-video-repair/",
+        "/free-ai-video-repair-online": "/ai-video-repair/",
+        "/free-ai-video-repair-online/": "/ai-video-repair/",
+    }
+    for config_path in (ROOT / "vercel.json", ROOT / "website" / "vercel.json"):
+        config = json.loads(config_path.read_text(encoding="utf-8"))
+        configured = {
+            item.get("source"): item.get("destination")
+            for item in config.get("redirects", [])
+            if item.get("permanent") is True
+        }
+        for old_path, destination in expected_redirects.items():
+            assert configured.get(old_path) == destination, f"Missing permanent redirect in {config_path}: {old_path}"
+
     sitemap_index = ET.parse(DIST / "sitemap.xml").getroot()
     assert sitemap_index.tag == "{http://www.sitemaps.org/schemas/sitemap/0.9}sitemapindex"
     sitemap_files = [node.text for node in sitemap_index.findall("sm:sitemap/sm:loc", NS)]
     expected_groups = {
         "core": ["/", "/how-it-works/", "/compatibility/", "/recovery-evidence/", "/about/"],
         "guides": [
-            "/guides/moov-atom-not-found/", "/guides/recording-interrupted/",
+            "/guides/", "/guides/moov-atom-not-found/", "/guides/recording-interrupted/",
             "/guides/reference-video-for-repair/", "/guides/fragmented-mp4-repair/",
         ],
-        "ai": ["/ai-video-repair/", "/ai-corrupted-video-repair/", "/free-ai-video-repair-online/"],
+        "learning": ["/ai-video-repair/"],
         "tools": ["/mp4-mov-checker/", "/mp4-mov-test-files/"],
     }
     assert sitemap_files == [
         f"{BASE_URL}/sitemap-{group}.xml" for group in expected_groups
-    ], "Sitemap index must list exactly core, guides and AI-intent sitemaps."
+    ], "Sitemap index must list exactly core, guides, learning and tools sitemaps."
 
     combined_sitemap_urls: list[str] = []
     for group, expected_routes in expected_groups.items():
@@ -292,7 +329,7 @@ def main() -> int:
         assert "worker-src 'self' blob:" in headers.get("content-security-policy", "")
         assert any(".wasm" in block["source"] for block in config["headers"])
 
-    assert len(ROUTES) == 14
+    assert len(ROUTES) == 13
     indexnow_key = DIST / "7f23885eee2c4289a8a7d3839b7d4697.txt"
     assert indexnow_key.is_file(), "IndexNow verification key must be published at the site root."
     assert indexnow_key.read_text(encoding="utf-8").strip() == "7f23885eee2c4289a8a7d3839b7d4697", "IndexNow key content must match its filename."

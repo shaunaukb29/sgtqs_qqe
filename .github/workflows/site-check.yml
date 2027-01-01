@@ -37,6 +37,9 @@ jobs:
       - name: Validate SEO, sitemap, internal links and deployment headers
         run: python scripts/test_site_output.py
 
+      - name: Run fragmented MP4 parser edge-case tests
+        run: node scripts/test_g8_7_fmp4_edge_cases.mjs
+
       - name: Install Playwright and Chromium
         run: |
           python -m pip install --upgrade pip

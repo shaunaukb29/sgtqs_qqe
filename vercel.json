@@ -50,5 +50,27 @@
       ]
     }
   ],
-  "trailingSlash": true
+  "trailingSlash": true,
+  "redirects": [
+    {
+      "source": "/ai-corrupted-video-repair",
+      "destination": "/ai-video-repair/",
+      "permanent": true
+    },
+    {
+      "source": "/ai-corrupted-video-repair/",
+      "destination": "/ai-video-repair/",
+      "permanent": true
+    },
+    {
+      "source": "/free-ai-video-repair-online",
+      "destination": "/ai-video-repair/",
+      "permanent": true
+    },
+    {
+      "source": "/free-ai-video-repair-online/",
+      "destination": "/ai-video-repair/",
+      "permanent": true
+    }
+  ]
 }
