@@ -84,6 +84,20 @@ def main() -> None:
             assert not homepage_frame_overflow, "Homepage repair workspace overflows at 390px."
             page.set_viewport_size({"width": 1280, "height": 900})
 
+            frame.locator("#file-input").set_input_files({
+                "name": "all-zero-video.mp4",
+                "mimeType": "video/mp4",
+                "buffer": b"\x00" * (1024 * 1024),
+            })
+            frame.locator("#diag-banner").wait_for(state="visible", timeout=30000)
+            zero_diagnosis = frame.locator("#diag-banner").inner_text().strip()
+            assert zero_diagnosis.startswith("Unsupported:"), f"All-zero input was not refused by browser diagnosis: {zero_diagnosis}"
+            assert "holds only zero bytes where the recording should be" in zero_diagnosis, zero_diagnosis
+            assert "The data is not in this file." in zero_diagnosis, zero_diagnosis
+
+            assert frame.locator("#btn-repair").is_disabled(), "Recovery must not be offered for an all-zero input."
+            print(f"ALL_ZERO_BROWSER_DIAGNOSIS_OK: {zero_diagnosis}")
+
             # The checker is a separate organic entry point but uses the same real repair workspace.
             page.goto(f"{base_url}/mp4-mov-checker/", wait_until="networkidle")
             assert "MP4 & MOV File Checker" in page.title()
@@ -110,6 +124,17 @@ def main() -> None:
             page.set_viewport_size({"width": 1280, "height": 900})
 
 
+
+            page.goto(f"{base_url}/guides/repaired-video-wrong-speed-or-glitches/", wait_until="networkidle")
+            assert "Repaired Video Too Fast or Glitched" in page.title()
+            wrong_page_text = page.locator("main").inner_text()
+            assert "27.7 seconds" in wrong_page_text and "34.6 seconds" in wrong_page_text
+            assert "77 lines of decoder errors" in wrong_page_text
+            page.goto(f"{base_url}/guides/video-file-full-of-zeros/", wait_until="networkidle")
+            assert "Video Has the Right Size" in page.title()
+            zeros_page_text = page.locator("main").inner_text()
+            assert "every byte is zero" in zeros_page_text.lower()
+            assert "partially overwritten" in zeros_page_text.lower()
 
             page.goto(f"{base_url}/compatibility/", wait_until="networkidle")
             assert "compatibility" in page.title().lower()

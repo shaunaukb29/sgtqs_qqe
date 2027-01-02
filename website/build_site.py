@@ -20,6 +20,8 @@ SITEMAP_ROUTE_LASTMOD = {
     "/mp4-mov-checker/": "2027-01-01",
     "/mp4-mov-test-files/": "2027-01-01",
     "/guides/": "2027-01-02",
+    "/guides/repaired-video-wrong-speed-or-glitches/": "2027-01-02",
+    "/guides/video-file-full-of-zeros/": "2027-01-02",
     "/ai-video-repair/": "2027-01-02",
     "/recovery-evidence/": "2027-01-02",
 }
@@ -40,6 +42,8 @@ SITEMAP_GROUPS: dict[str, tuple[str, ...]] = {
         "/guides/recording-interrupted/",
         "/guides/reference-video-for-repair/",
         "/guides/fragmented-mp4-repair/",
+        "/guides/repaired-video-wrong-speed-or-glitches/",
+        "/guides/video-file-full-of-zeros/",
     ),
     "learning": ("/ai-video-repair/",),
     "tools": ("/mp4-mov-checker/", "/mp4-mov-test-files/"),
@@ -76,6 +80,7 @@ PAGES: dict[str, dict] = {
       <a class="card card-link" href="/guides/recording-interrupted/"><span class="card-num">UNFINISHED RECORDING</span><h3>The camera stopped recording</h3><p>What to do after a battery failure, full memory card, app crash or interrupted file transfer.</p></a>
       <a class="card card-link" href="/guides/fragmented-mp4-repair/"><span class="card-num">FRAGMENTED MP4</span><h3>The last fragment is incomplete</h3><p>How a fragmented MP4 stores media in segments and why recovery may discard an unfinished trailing fragment.</p></a>
       <a class="card card-link" href="/guides/reference-video-for-repair/"><span class="card-num">REFERENCE CLIP</span><h3>A repair asks for a healthy reference</h3><p>How to choose a reference recorded with matching camera and encoding settings.</p></a>
+      <a class="card card-link" href="/guides/repaired-video-wrong-speed-or-glitches/"><span class="card-num">AFTER RECOVERY</span><h3>The repaired video plays too fast or glitches</h3><p>Check timing, dimensions and picture quality when a repair produces an output that still looks wrong.</p></a>
     </div>
     <p><a href="/guides/">Browse all MP4 and MOV repair guides</a> for a complete troubleshooting path.</p>
   </div>
@@ -370,6 +375,8 @@ PAGES: dict[str, dict] = {
   <a class="card card-link" href="/guides/recording-interrupted/"><span class="card-num">UNFINISHED RECORDING</span><h3>The recording stopped unexpectedly</h3><p>Work through battery failure, a full card, an application crash or a transfer that ended before all bytes were copied.</p></a>
   <a class="card card-link" href="/guides/reference-video-for-repair/"><span class="card-num">REFERENCE CLIP</span><h3>A repair asks for a healthy reference</h3><p>Learn which camera and encoding settings need to match, how to compare a donor clip and why a reference cannot replace missing scenes.</p></a>
   <a class="card card-link" href="/guides/fragmented-mp4-repair/"><span class="card-num">FRAGMENTED MP4</span><h3>The last MP4 fragment is incomplete</h3><p>See how repeated <code>moof</code>/<code>mdat</code> sections work and why a recovery may retain complete earlier fragments while excluding an unfinished tail.</p></a>
+  <a class="card card-link" href="/guides/repaired-video-wrong-speed-or-glitches/"><span class="card-num">AFTER RECOVERY</span><h3>The repaired video plays too fast or glitches</h3><p>Compare the output with the original recording and understand how a mismatched reference can affect timing or picture decoding.</p></a>
+  <a class="card card-link" href="/guides/video-file-full-of-zeros/"><span class="card-num">NO MEDIA DATA</span><h3>The file has the right size but won't play</h3><p>Check for an all-zero copy, separate it from partial corruption and understand when file repair cannot restore missing bytes.</p></a>
 </div>
 
 <h2>Check the file before attempting recovery</h2>
@@ -482,6 +489,7 @@ PAGES: dict[str, dict] = {
     <tr><td>File plays but stops early</td><td>Container may be truncated at the index or media payload</td><td>Compare expected duration and file size; a remux may preserve complete samples before EOF.</td></tr>
     <tr><td>File is fragmented and ends unexpectedly</td><td>Last <code>moof</code>/<code>mdat</code> fragment may be incomplete</td><td>A fragment-aware recovery may retain complete earlier fragments and omit the unfinished tail.</td></tr>
     <tr><td>File size and structure appear normal but playback fails</td><td>Codec/profile or decoder compatibility may be the issue</td><td>Try a player that supports the recording's codec before assuming container corruption.</td></tr>
+    <tr><td>File has a plausible size but may contain only zeros</td><td>The copy may contain no encoded media even though its reported length looks normal.</td><td>See the <a href="/guides/video-file-full-of-zeros/">all-zero video-file guide</a> before attempting a container repair.</td></tr>
   </tbody>
 </table></div>
 
@@ -563,6 +571,7 @@ PAGES: dict[str, dict] = {
 <h2>How Unspool uses reference candidates</h2>
 <p>Unspool tries a matching built-in profile before asking for a user-supplied reference where that profile path is available. If no profile matches, selected missing-<code>moov</code> cases can use a healthy compatible reference. The current interface allows up to three candidate reference files to be selected so local matching can assess them. Supplying several unrelated clips does not make an incompatible camera mode compatible.</p>
 <p>Reference matching runs locally in the browser in the tested workflow. The reference file is used as structural guidance; it does not replace the damaged video content. Read the <a href="/guides/moov-atom-not-found/">missing-moov guide</a> to understand when this method is relevant and the <a href="/recovery-evidence/">test evidence</a> to see which configurations have actually been exercised.</p>
+<p><strong>Important limit:</strong> a candidate labelled “Compatible” is a preliminary reference-matching result, not a playback test of the recovered output. It does not independently prove that the donor has the exact resolution and frame rate, or that every output frame and audio sample will decode correctly. Compare the recovered duration, dimensions and frame rate with the source settings, then inspect the beginning, middle and end. See <a href="/guides/repaired-video-wrong-speed-or-glitches/">what to check when a repaired video plays too fast or glitches</a>.</p>
 
 <h2>Troubleshooting a reference mismatch</h2>
 <p>If the app reports no suitable candidate, check the exact camera mode, codec, frame rate, bit depth and audio settings. Look for an untouched original recording from the same session. Avoid repeatedly trying random files because a large collection of mismatched references does not improve the underlying evidence.</p>
@@ -636,6 +645,150 @@ PAGES: dict[str, dict] = {
   <details><summary>Can fragmented MP4 repair restore the missing final seconds?</summary><p>It can preserve complete fragments that remain. It cannot reconstruct media bytes that were never fully written, so the recovered clip may be shorter.</p></details>
   <details><summary>Will audio and video stay perfectly in sync?</summary><p>Not guaranteed. A partial trailing fragment or different audio/video sample endpoints can create a small end-of-file difference. Check the output before relying on it.</p></details>
   <details><summary>Does Unspool need a reference video for fMP4 trimming?</summary><p>The documented fragment-trimming path does not require a reference clip. Reference-assisted recovery is a separate workflow for selected missing-index cases.</p></details>
+</div>
+""",
+    },
+
+    "/guides/repaired-video-wrong-speed-or-glitches/": {
+        "title": "Repaired Video Too Fast or Glitched? Check Your Reference Clip",
+        "description": "A repaired MP4 plays too fast, shows green blocks or has the wrong frame rate? Learn how mismatched reference clips affect recovery and what to verify.",
+        "h1": "Why a repaired video plays too fast or shows broken frames",
+        "lead": "A repair can finish and still leave you with a video that runs at the wrong speed, shows visual artefacts or will not decode cleanly. The recovered file needs to be checked against the original recording settings, not judged only by whether an export was created.",
+        "type": "article",
+        "crumb": "Repaired video plays too fast or glitches",
+        "review_date": "2027-01-02",
+        "reviewed_display": "2 January 2027",
+        "body": """
+<div class="callout"><p><strong>Keep the damaged original.</strong> Do not replace it with a recovered file until you have compared duration, dimensions, frame rate, picture and sound. A completed repair attempt is not the same as a fully correct video.</p></div>
+
+<h2>What does a bad repaired video look like?</h2>
+<p>A repaired MP4 or MOV may open but still be wrong. Common symptoms include playback that is noticeably too fast or too slow, a duration that is shorter than expected, green or blocky frames, frozen sections, decoding errors, audio that drifts out of sync, or a clip that works in one player but fails in another. These symptoms can have different causes. A wrong reference recording is one possibility, but an unsupported codec, incomplete source data or an inaccurate sample index can also affect playback.</p>
+<p>The important distinction is between <strong>container recovery</strong> and <strong>media validation</strong>. Rebuilding an MP4 index can make a file readable without proving that the timestamps, every frame, every audio sample or every metadata track are correct.</p>
+
+<h2>How can a reference clip change the result?</h2>
+<p>When a damaged recording has lost its movie index, a repair method may use a healthy reference recording to supply track and codec information. That reference is not a replacement for the damaged footage. It must describe the damaged recording closely enough for the rebuilt metadata to match the media samples that remain.</p>
+<p>Camera model alone is not enough. Resolution, frame rate, codec and profile, bit depth, HDR mode, audio settings and the camera's recording mode can all matter. Two clips can both be MP4 files from the same product family and still use different settings. A reference candidate labelled “Compatible” should therefore be treated as an initial matching result, not proof that the recovered output will play correctly.</p>
+
+<h2>Two controlled tests show why the output matters</h2>
+<p>The following findings came from controlled tests on disposable copies, not from customer recordings. They are examples of specific mismatches, not a prediction for every camera or damaged file.</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Test case</th><th>Observed result</th><th>What it demonstrates</th></tr></thead>
+  <tbody>
+    <tr><td>A 24 fps GoPro clip reconstructed with a 30 fps donor</td><td>The recovered output ran for 27.7 seconds instead of the expected 34.6 seconds.</td><td>A reference with a different recording cadence can produce the wrong playback timing even when the recovery pipeline creates an output file.</td></tr>
+    <tr><td>A 360p damaged clip assessed with a 720p reference</td><td>The candidate was accepted as compatible; the resulting output produced 77 lines of decoder errors.</td><td>A reference match does not, by itself, prove that output dimensions and decoded picture data are correct.</td></tr>
+  </tbody>
+</table></div>
+<p><strong>Test limitation:</strong> these two cases were reproduced against the shipped WebAssembly engine in a Node test harness. They were not a completed browser-interface test, and they do not establish that every live browser session will show the same result. They are published here to explain the limits of a reference-match label, not to promise that the current browser workflow automatically blocks every mismatch.</p>
+
+<h2>What to compare when a repaired video is wrong</h2>
+<ol>
+  <li><strong>Check the duration.</strong> Compare the recovered clip with the original expected recording length or an adjacent healthy recording from the same session. A much shorter or longer result can indicate a timing mismatch or missing samples.</li>
+  <li><strong>Check width and height.</strong> Compare the output resolution with the camera's selected recording mode. Do not rely on labels such as “HD” or “4K”; compare the actual pixel dimensions.</li>
+  <li><strong>Check the frame rate.</strong> Compare the intended capture rate with the recovered file's reported timing. Do not assume a donor recorded at 30 fps is suitable for a 24, 25, 50 or 60 fps source.</li>
+  <li><strong>Inspect the picture at several points.</strong> View the beginning, middle and end. Green blocks, frozen sections or decode errors can be missed by checking only the first frame.</li>
+  <li><strong>Listen to the full audio track.</strong> Check for early cut-off, silence, repeated sections and drift against visible action.</li>
+  <li><strong>Keep metadata in scope.</strong> If the original recording contains timecode, GPS, sensor data or other tracks, check those separately. A good-looking picture does not prove that every original track survived.</li>
+</ol>
+
+<h2>How to choose a better reference recording</h2>
+<p>Start with an untouched clip from the same physical camera and recording session, where available. Match the resolution, frame rate, codec/profile, bit depth, HDR or SDR mode, audio configuration and any high-frame-rate or variable-frame-rate setting. Avoid a social-media download, edited export or transcoded clip: an editor may rewrite the codec settings, track layout and timestamps.</p>
+<p>Read <a href="/guides/reference-video-for-repair/">how to choose a matching reference video</a> before selecting a donor. A reference recording contributes structural information; it cannot restore video bytes that are absent from the damaged file.</p>
+
+<h2>What Unspool's checks can and cannot prove</h2>
+<p>Unspool can inspect supported MP4/MOV structures, attempt an applicable recovery path and independently parse and sample-decode parts of an output in browsers that support the relevant codecs. Sampled WebCodecs frames are useful checks, but they are not a full-file decode. A successful export or a small number of decoded frames does not prove that the complete clip has the right duration, every frame is intact or every audio and metadata track is present.</p>
+<p>When a result looks wrong, stop before deleting the source. Compare the output with the original and keep both files. The <a href="/compatibility/">compatibility page</a> lists tested formats and limitations, while the <a href="/recovery-evidence/">recovery evidence page</a> explains the difference between a controlled test, sampled verification and a complete playback check. You can also use the <a href="/mp4-mov-checker/">MP4/MOV checker</a> to inspect the original copy before another recovery attempt, but do not treat a structural diagnosis as a guarantee of output quality.</p>
+
+<div class="cta-band"><div><h2>Check the source before another repair attempt</h2><p>Keep an untouched copy and read the diagnosis and reference requirements carefully.</p></div><a class="btn" href="/mp4-mov-checker/">Open the MP4/MOV checker</a></div>
+
+<h2>Frequently asked questions</h2>
+<div class="faq-list">
+  <details><summary>Why does my repaired video play too fast?</summary><p>The recovered timing may not match the source recording. A reference clip recorded at a different frame rate can influence the reconstructed timing, but the cause can also be a player or codec issue. Compare the reported frame rate and total duration before attempting another repair.</p></details>
+  <details><summary>Why does a repaired video show green blocks?</summary><p>Green blocks or broken frames can indicate that picture samples are being interpreted with unsuitable codec settings, that the media data is damaged, or that the player cannot decode the stream correctly. Test the output in a compatible player and inspect several points in the clip.</p></details>
+  <details><summary>Does “Compatible” mean a reference video is guaranteed to work?</summary><p>No. Treat a candidate status as preliminary matching information. It is not a full playback test of the recovered file and does not prove that every frame, timestamp, dimension or track is correct.</p></details>
+  <details><summary>Can Unspool recreate the missing duration or damaged frames?</summary><p>No recovery method can recreate picture or sound bytes that were never written or have been overwritten. A repair can only use media data that remains and can be interpreted.</p></details>
+</div>
+""",
+    },
+
+    "/guides/video-file-full-of-zeros/": {
+        "title": "Video Has the Right Size but Won't Play? Check for Zeros",
+        "description": "A video file can look full size yet contain only zero bytes. Learn how to check safely, distinguish empty data from MP4 index damage and protect the source.",
+        "h1": "When a full-size video file holds no video",
+        "lead": "A video copied from a camera or memory card can have a plausible file size and still contain no usable picture or sound data. Check what is actually stored before trying to rebuild an MP4 or MOV container.",
+        "type": "article",
+        "crumb": "Video file full of zeros",
+        "review_date": "2027-01-02",
+        "reviewed_display": "2 January 2027",
+        "body": """
+<div class="callout"><p><strong>A normal-looking file size does not prove that media data exists.</strong> If every byte in a video file is zero, there is no encoded picture or audio for a container repair to recover. Keep the original card and look for another copy before trying repair software.</p></div>
+
+<h2>How can a video have the right size but contain no video?</h2>
+<p>A file's size records how many bytes the file system reports, not whether those bytes contain a valid recording. A copy operation, recovery attempt, storage error or failed export can leave a file whose length looks plausible while its contents are empty, zero-filled or otherwise unusable. A media player may show a black screen, refuse to open the file or report that the format is invalid.</p>
+<p>An MP4 or MOV is more than a filename extension. It normally contains identifiable container boxes such as <code>ftyp</code>, movie metadata such as <code>moov</code>, and media data such as <code>mdat</code>. A file made entirely of zero bytes does not contain those valid structures. Renaming it, moving a <code>moov</code> atom or rebuilding sample tables cannot recreate encoded image and audio data that is not present.</p>
+
+<h2>All-zero files and partially damaged files are different</h2>
+<p>An <strong>all-zero file</strong> contains no non-zero bytes at all. It is different from a partially overwritten recording, where a valid header or some media samples remain but one or more regions have been replaced with zeros. It is also different from a truncated recording that ends early, a file with a missing <code>moov</code> index, or a valid MP4 whose codec is unsupported by the current player.</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>What you observe</th><th>What it may mean</th><th>What to do next</th></tr></thead>
+  <tbody>
+    <tr><td>File has a non-zero size but every byte is zero</td><td>No usable MP4/MOV container or encoded media is present in that copy.</td><td>Stop repair attempts on that copy and look for the original, a backup or another copy from the source device.</td></tr>
+    <tr><td>Only part of the file contains zero-filled regions</td><td>Some media or metadata may remain, but a damaged region may affect samples, indexes or fragments.</td><td>Preserve the file and diagnose a separate copy. Do not assume a partial-zero file is recoverable.</td></tr>
+    <tr><td>File begins with zeros but later contains data</td><td>The header may be overwritten or the file may have an unusual layout.</td><td>Check the container and sample data; a whole-file all-zero test will not diagnose this case.</td></tr>
+    <tr><td>File is much smaller than expected or stops early</td><td>The recording or transfer may have been cut off.</td><td>Compare the source size and follow the <a href="/guides/recording-interrupted/">interrupted-recording guide</a>.</td></tr>
+    <tr><td>File structure is readable but playback fails</td><td>The codec/profile or player may be unsupported even when the media bytes are present.</td><td>Check the codec and try a compatible player before assuming data loss.</td></tr>
+  </tbody>
+</table></div>
+
+<h2>How to check whether the entire file is zero-filled</h2>
+<p>You can check a copy with a small Python script. It reads the file in chunks rather than loading the entire recording into memory, and it does not modify the file. Run it on a local copy that you have already preserved.</p>
+<pre><code>from pathlib import Path
+
+path = Path("video.mp4")
+total = 0
+has_nonzero_byte = False
+
+with path.open("rb") as source:
+    while chunk := source.read(4 * 1024 * 1024):
+        total += len(chunk)
+        if any(chunk):
+            has_nonzero_byte = True
+
+if total == 0:
+    print("The file is empty (0 bytes).")
+elif not has_nonzero_byte:
+    print(f"The file is {total:,} bytes, but every byte is zero.")
+else:
+    print(f"The file is {total:,} bytes and contains non-zero data.")</code></pre>
+<p>This check answers one narrow question: whether the complete file is empty or entirely zero-filled. A result saying that non-zero bytes exist does <strong>not</strong> prove that the file is a valid video, that every region is intact or that its frames can be decoded. It also does not identify partial overwrites. A structural checker and media decoder answer different questions.</p>
+<p><strong>What the current test establishes:</strong> the shipped WebAssembly test run correctly refused empty and all-zero inputs. That is a diagnosis-only result for those exact simple cases. It does not establish that partly zeroed recordings, damaged middle fragments or invalid sample tables will always be detected.</p>
+<p>In the automated Chromium check, a non-empty 1 MiB all-zero file was refused with this diagnosis: <q>Unsupported: all-zero-video.mp4 holds only zero bytes where the recording should be. The data is not in this file.</q> No recovered output was created. This confirms the complete all-zero test case only; it does not establish that partly zeroed recordings will be detected.</p>
+
+<h2>What if the file contains only zeros?</h2>
+<p>Do not keep renaming the file or repeatedly running container-repair tools against the same copy. A missing-index repair needs surviving encoded media samples and enough information to describe them. If the full file is zero-filled, those samples are not present in that copy.</p>
+<ol>
+  <li><strong>Keep the source card or device unchanged.</strong> Stop recording to it and do not format it. New footage or writes can reduce the chance of recovering other data.</li>
+  <li><strong>Look for another original.</strong> Check the camera, phone, drone, memory card, internal storage, computer imports, cloud library and any unedited backup.</li>
+  <li><strong>Check the transfer path.</strong> If the zero-filled file was copied or exported, make a fresh copy from the original source using a different card reader, cable or computer where appropriate.</li>
+  <li><strong>Stop if storage reports errors.</strong> Repeated read failures, disconnects or unusual capacity reports can indicate a failing device. Avoid writing to it; consider a sector-level image or professional data-recovery help.</li>
+  <li><strong>Preserve both copies.</strong> Keep the zero-filled file for diagnosis, but do not mistake it for the only possible source of the recording if the original media may still exist elsewhere.</li>
+</ol>
+
+<h2>Can a video repair tool fix an all-zero file?</h2>
+<p>No tool can reconstruct the original picture and sound from bytes that are not present. A video-repair workflow can sometimes rebuild a container index, remux complete samples or trim an incomplete trailing fragment. Those methods operate on media data that survived. They cannot infer the exact frames, audio or telemetry that an all-zero file does not contain.</p>
+<p>Unspool's <a href="/mp4-mov-checker/">MP4/MOV checker</a> is a first structural check for supported file layouts. It is not a forensic data-recovery scan and a structural result should not be interpreted as proof that every part of a file contains valid media. For repeatable comparisons, see the <a href="/mp4-mov-test-files/">public MP4/MOV test-file collection</a> and the <a href="/recovery-evidence/">documented recovery tests</a>.</p>
+
+<h2>How this differs from a missing-moov or interrupted recording</h2>
+<p>A missing-<code>moov</code> recording may still contain encoded samples in <code>mdat</code>; a suitable reconstruction may rebuild the index that describes them. A truncated recording may retain complete samples up to the point where writing stopped. A fragmented MP4 may retain complete earlier fragments even if its last fragment is incomplete. An all-zero copy is different because it contains no media bytes to index or preserve.</p>
+<p>Read <a href="/guides/moov-atom-not-found/">what a missing moov atom means</a> or <a href="/guides/recording-interrupted/">what to do after an interrupted recording</a> before choosing a repair path. Do not infer the damage type from the file name or reported size alone.</p>
+
+<div class="cta-band"><div><h2>Inspect a copy before choosing a recovery method</h2><p>Keep the original safe and use diagnosis to check whether the file has a supported container structure.</p></div><a class="btn" href="/mp4-mov-checker/">Open the MP4/MOV checker</a></div>
+
+<h2>Frequently asked questions</h2>
+<div class="faq-list">
+  <details><summary>Can a zero-byte or all-zero MP4 be repaired?</summary><p>No encoded video or audio can be recovered from a copy that contains no media bytes. Search for the original on the source device, card, backup or another transfer copy.</p></details>
+  <details><summary>Why is my video file 2 GB if it contains only zeros?</summary><p>The file system can report a length independently of whether the bytes form a valid recording. File size alone is not a content or integrity check.</p></details>
+  <details><summary>Does finding non-zero bytes mean the video is healthy?</summary><p>No. A file may contain non-zero bytes and still have a damaged header, overwritten media regions, invalid sample tables or an unsupported codec. The chunked check only detects a completely zero-filled file.</p></details>
+  <details><summary>Can a partially zeroed MP4 still be recovered?</summary><p>Possibly, but it depends on which regions are damaged and which samples remain. A partial-zero file is not the same as a file that is zero-filled throughout; preserve it and assess a separate copy.</p></details>
 </div>
 """,
     },
@@ -734,6 +887,7 @@ PAGES: dict[str, dict] = {
 <p>MP4 and MOV are containers. They organise encoded audio and video alongside the metadata that describes tracks, timing and sample locations. A file can contain media bytes but still fail to open when the metadata that tells a player how to interpret those bytes is missing or inconsistent.</p>
 <p>Unspool parses supported container structures locally, including common boxes such as <code>ftyp</code>, <code>moov</code> and <code>mdat</code>, plus fragmented MP4 structures such as <code>moof</code>. The diagnostic workflow can identify cases represented by the supported recovery paths, including missing movie metadata, sample indexes that point beyond the available file and incomplete trailing fragmented-MP4 data.</p>
 <p>This is a structural check, not a promise that every codec, media stream or file damage pattern can be repaired. A file may be structurally readable but use a codec that the current browser cannot decode. A file may also contain missing or overwritten media bytes that no container rebuild can recreate.</p>
+<p>A file can also have a plausible reported size while containing only zero bytes. In that case, there is no encoded picture or sound for a container repair to index. Read the <a href="/guides/video-file-full-of-zeros/">guide to checking an all-zero video file</a> before treating a normal-looking file size as evidence that media data survived.</p>
 
 <h2>How to understand the diagnosis</h2>
 <div class="table-wrap"><table>
@@ -778,6 +932,7 @@ PAGES: dict[str, dict] = {
 <li><a href="/guides/moov-atom-not-found/">“Moov atom not found”</a> — understand missing movie metadata and reference-assisted recovery.</li>
 <li><a href="/guides/recording-interrupted/">Interrupted recording recovery</a> — protect a video after battery loss, shutdown or a failed write.</li>
 <li><a href="/guides/fragmented-mp4-repair/">Fragmented MP4 repair</a> — learn what happens when a final fragment is incomplete.</li>
+<li><a href="/guides/video-file-full-of-zeros/">A video file with the right size but only zeros</a> — distinguish an all-zero copy from a missing index or truncated recording.</li>
 <li><a href="/guides/reference-video-for-repair/">Choosing a reference video</a> — match a healthy donor clip to the damaged recording.</li>
 <li><a href="/recovery-evidence/">Recovery evidence</a> — review the test cases, verification methods and known limitations.</li>
 </ul>
@@ -1107,7 +1262,7 @@ def main() -> None:
 
     assert combined_locations == [BASE_URL + route for route in PAGES], "Child sitemaps do not cover every indexable route."
     assert len(combined_locations) == len(set(combined_locations)), "Duplicate URL across child sitemaps."
-    assert not any("/repair" in location for location in combined_locations), "/repair/ must not be in sitemap!"
+    assert not any(location == BASE_URL + "/repair" or location.startswith(BASE_URL + "/repair/") for location in combined_locations), "/repair/ must not be in sitemap!"
     rep_html = (DIST / "repair" / "index.html").read_text(encoding="utf-8")
     assert "noindex, follow" in rep_html and "example.com" not in rep_html, "/repair/ metadata invalid!"
     print(f"BUILD_OK: {len(PAGES)} indexable pages across {len(SITEMAP_GROUPS)} child sitemaps, 0 duplicate titles, valid sitemap index, /repair/ noindex verified.")

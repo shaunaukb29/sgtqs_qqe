@@ -19,6 +19,7 @@ ROUTES = [
     "/", "/how-it-works/", "/compatibility/", "/recovery-evidence/", "/about/",
     "/guides/", "/guides/moov-atom-not-found/", "/guides/recording-interrupted/",
     "/guides/reference-video-for-repair/", "/guides/fragmented-mp4-repair/",
+    "/guides/repaired-video-wrong-speed-or-glitches/", "/guides/video-file-full-of-zeros/",
     "/ai-video-repair/", "/mp4-mov-checker/", "/mp4-mov-test-files/",
 ]
 NS = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
@@ -157,6 +158,8 @@ def main() -> int:
                     "/guides/": "2027-01-02",
                     "/ai-video-repair/": "2027-01-02",
                     "/recovery-evidence/": "2027-01-02",
+                    "/guides/repaired-video-wrong-speed-or-glitches/": "2027-01-02",
+                    "/guides/video-file-full-of-zeros/": "2027-01-02",
                 }
                 expected_review_date = review_dates.get(route, "2026-12-28")
                 assert article.get("dateModified") == expected_review_date, f"Missing substantive review date on {route}"
@@ -174,6 +177,19 @@ def main() -> int:
     og_bytes = og_image.read_bytes()
     assert og_bytes[:8] == bytes([137, 80, 78, 71, 13, 10, 26, 10]), "Social preview is not a PNG."
     assert struct.unpack(">II", og_bytes[16:24]) == (1200, 630), "Social preview must be 1200x630."
+    wrong_output_html = document_path("/guides/repaired-video-wrong-speed-or-glitches/").read_text(encoding="utf-8")
+    wrong_output_text = unescape(re.sub(r"<[^>]+>", " ", wrong_output_html))
+    assert "27.7 seconds" in wrong_output_text and "34.6 seconds" in wrong_output_text, "Wrong-speed evidence figures missing."
+    assert "77 lines of decoder errors" in wrong_output_text, "Mismatched-resolution evidence missing."
+    assert "Node test harness" in wrong_output_text and "not a completed browser-interface test" in wrong_output_text, "U1 test limitation must remain explicit."
+    zeros_html = document_path("/guides/video-file-full-of-zeros/").read_text(encoding="utf-8")
+    zeros_text = unescape(re.sub(r"<[^>]+>", " ", zeros_html)).lower()
+    assert "every byte is zero" in zeros_text and "partially overwritten" in zeros_text, "All-zero and partial-zero cases must remain distinct."
+    assert "1 mib all-zero file" in zeros_text, "Browser test fixture size and scope must be documented."
+    assert "holds only zero bytes where the recording should be" in zeros_text, "Actual all-zero browser diagnosis must be documented."
+    assert "the data is not in this file." in zeros_text, "Actual all-zero browser diagnosis must be preserved."
+
+
     evidence_title = "".join(page_audits["/recovery-evidence/"].title_parts)
     assert "Benchmarks" not in evidence_title, "Evidence title must not overstate benchmark coverage."
 
@@ -228,12 +244,25 @@ def main() -> int:
         internal_links = re.findall(r'href="/[^"]+"', page_html)
         assert len(internal_links) >= 3, f"AI-intent page is not sufficiently connected internally: {route}"
 
+    homepage_text = (DIST / "index.html").read_text(encoding="utf-8")
+    reference_guide_text = document_path("/guides/reference-video-for-repair/").read_text(encoding="utf-8")
+    interrupted_guide_text = document_path("/guides/recording-interrupted/").read_text(encoding="utf-8")
+    checker_page_text = document_path("/mp4-mov-checker/").read_text(encoding="utf-8")
+    assert 'href="/guides/repaired-video-wrong-speed-or-glitches/"' in homepage_text
+    assert 'href="/guides/repaired-video-wrong-speed-or-glitches/"' in reference_guide_text
+    assert 'href="/compatibility/"' in wrong_output_html
+    assert 'href="/guides/video-file-full-of-zeros/"' in interrupted_guide_text
+    assert 'href="/guides/video-file-full-of-zeros/"' in checker_page_text
+    assert 'href="/mp4-mov-checker/"' in zeros_html
+
     guides_html = document_path("/guides/").read_text(encoding="utf-8")
     for required_guide in (
         "/guides/moov-atom-not-found/",
         "/guides/recording-interrupted/",
         "/guides/reference-video-for-repair/",
         "/guides/fragmented-mp4-repair/",
+        "/guides/repaired-video-wrong-speed-or-glitches/",
+        "/guides/video-file-full-of-zeros/",
         "/mp4-mov-checker/",
         "/mp4-mov-test-files/",
         "/recovery-evidence/",
@@ -269,6 +298,7 @@ def main() -> int:
         "guides": [
             "/guides/", "/guides/moov-atom-not-found/", "/guides/recording-interrupted/",
             "/guides/reference-video-for-repair/", "/guides/fragmented-mp4-repair/",
+            "/guides/repaired-video-wrong-speed-or-glitches/", "/guides/video-file-full-of-zeros/",
         ],
         "learning": ["/ai-video-repair/"],
         "tools": ["/mp4-mov-checker/", "/mp4-mov-test-files/"],
@@ -286,6 +316,8 @@ def main() -> int:
         "/guides/": "2027-01-02",
         "/ai-video-repair/": "2027-01-02",
         "/recovery-evidence/": "2027-01-02",
+        "/guides/repaired-video-wrong-speed-or-glitches/": "2027-01-02",
+        "/guides/video-file-full-of-zeros/": "2027-01-02",
     }
     fallback_route_lastmod = "2026-12-28"
     index_nodes = sitemap_index.findall("sm:sitemap", NS)
@@ -315,7 +347,7 @@ def main() -> int:
         assert child_urls == [BASE_URL + route for route in expected_routes], f"Incorrect routes in {group} sitemap."
         combined_sitemap_urls.extend(child_urls)
 
-    assert combined_sitemap_urls == [BASE_URL + route for route in ROUTES], "Child sitemaps must cover all 13 indexable routes."
+    assert combined_sitemap_urls == [BASE_URL + route for route in ROUTES], "Child sitemaps must cover every indexable route."
     assert len(combined_sitemap_urls) == len(set(combined_sitemap_urls)), "A route appears in multiple child sitemaps."
     robots = (DIST / "robots.txt").read_text(encoding="utf-8")
     assert f"Sitemap: {BASE_URL}/sitemap.xml" in robots
@@ -357,7 +389,7 @@ def main() -> int:
         assert "worker-src 'self' blob:" in headers.get("content-security-policy", "")
         assert any(".wasm" in block["source"] for block in config["headers"])
 
-    assert len(ROUTES) == 13
+    assert len(ROUTES) == 15
     indexnow_key = DIST / "7f23885eee2c4289a8a7d3839b7d4697.txt"
     assert indexnow_key.is_file(), "IndexNow verification key must be published at the site root."
     assert indexnow_key.read_text(encoding="utf-8").strip() == "7f23885eee2c4289a8a7d3839b7d4697", "IndexNow key content must match its filename."
