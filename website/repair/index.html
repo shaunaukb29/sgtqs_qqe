@@ -68,7 +68,7 @@
       <div id="diag-banner" class="banner" style="display:none" aria-live="polite"></div>
       <div id="ref-wrap" class="banner banner-info" style="display:none">
         <div><strong>Optional healthy reference recordings (up to 3 candidates)</strong></div>
-        <p class="reference-help">Unspool tries a matching built-in camera profile first. When no profile matches, a healthy clip from the same camera and recording mode may be required to reconstruct missing container metadata. Reference matching is checked locally.</p>
+        <p class="reference-help">Unspool tries a matching built-in camera profile first. When no profile matches, a healthy clip from the same camera and recording mode may be required to reconstruct missing container metadata. Reference matching is checked locally. Match the exact frame rate (for example, 24 fps vs 30 fps) — a mismatched frame rate can still decode cleanly while playing at the wrong speed.</p>
         <input id="ref-input" type="file" multiple accept=".mp4,.mov,video/mp4,video/quicktime" />
         <div id="ref-status" class="stage-text" aria-live="polite"></div>
         <div id="ref-candidates" class="ref-candidates"></div>
