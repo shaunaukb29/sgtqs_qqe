@@ -81,6 +81,7 @@ PAGES: dict[str, dict] = {
       <a class="card card-link" href="/guides/fragmented-mp4-repair/"><span class="card-num">FRAGMENTED MP4</span><h3>The last fragment is incomplete</h3><p>How a fragmented MP4 stores media in segments and why recovery may discard an unfinished trailing fragment.</p></a>
       <a class="card card-link" href="/guides/reference-video-for-repair/"><span class="card-num">REFERENCE CLIP</span><h3>A repair asks for a healthy reference</h3><p>How to choose a reference recorded with matching camera and encoding settings.</p></a>
       <a class="card card-link" href="/guides/repaired-video-wrong-speed-or-glitches/"><span class="card-num">AFTER RECOVERY</span><h3>The repaired video plays too fast or glitches</h3><p>Check timing, dimensions and picture quality when a repair produces an output that still looks wrong.</p></a>
+      <a class="card card-link" href="/guides/video-file-full-of-zeros/"><span class="card-num">FILE SIZE LOOKS NORMAL</span><h3>The video has the right size but will not play</h3><p>Check whether a copied MP4 or MOV is entirely zero-filled before trying a container repair.</p></a>
     </div>
     <p><a href="/guides/">Browse all MP4 and MOV repair guides</a> for a complete troubleshooting path.</p>
   </div>
@@ -651,7 +652,7 @@ PAGES: dict[str, dict] = {
 
     "/guides/repaired-video-wrong-speed-or-glitches/": {
         "title": "Repaired Video Too Fast or Glitched? Check Your Reference Clip",
-        "description": "A repaired MP4 plays too fast, shows green blocks or has the wrong frame rate? Learn how mismatched reference clips affect recovery and what to verify.",
+        "description": "Repaired MP4 playing too fast, showing green blocks or coming out at the wrong frame rate? Check reference-clip mismatches and verify the output before using it.",
         "h1": "Why a repaired video plays too fast or shows broken frames",
         "lead": "A repair can finish and still leave you with a video that runs at the wrong speed, shows visual artefacts or will not decode cleanly. The recovered file needs to be checked against the original recording settings, not judged only by whether an export was created.",
         "type": "article",
@@ -678,7 +679,22 @@ PAGES: dict[str, dict] = {
     <tr><td>A 360p damaged clip assessed with a 720p reference</td><td>The candidate was accepted as compatible; the resulting output produced 77 lines of decoder errors.</td><td>A reference match does not, by itself, prove that output dimensions and decoded picture data are correct.</td></tr>
   </tbody>
 </table></div>
-<p><strong>Test limitation:</strong> these two cases were reproduced against the shipped WebAssembly engine in a Node test harness. They were not a completed browser-interface test, and they do not establish that every live browser session will show the same result. They are published here to explain the limits of a reference-match label, not to promise that the current browser workflow automatically blocks every mismatch.</p>
+<p><strong>Test limitation:</strong> the 27.7-second GoPro timing case and the 77-line decoder-error case above were reproduced against the shipped WebAssembly engine in a Node test harness. They were not completed browser-interface tests. Keep those results separate from the live browser measurement below.</p>
+
+<h2>Live browser test: a 24 fps source rebuilt with a 30 fps reference</h2>
+<p>A separate test was run through the live Unspool repair workspace in Chromium on 2 January 2027. The fixture was a deterministic synthetic H.264/AAC clip, not footage from a real camera. A 640×360 source was created at 24 fps with its <code>moov</code> index removed, then paired with a 30 fps reference. The reference card displayed <strong>avc1 · 640×360 · 30 fps</strong> and a preliminary “Compatible” result, alongside a note to confirm the frame rate.</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Browser measurement</th><th>Observed result</th></tr></thead>
+  <tbody>
+    <tr><td>Expected source duration</td><td>5.000 seconds at 24 fps</td></tr>
+    <tr><td>Exported duration</td><td><strong>4.010667 seconds</strong></td></tr>
+    <tr><td>Exported video timing</td><td>30 fps rather than the source 24 fps</td></tr>
+    <tr><td>Decoded video frames</td><td>120 of 120 frames</td></tr>
+    <tr><td>FFmpeg full-stream decode</td><td>Completed with zero reported decode errors</td></tr>
+  </tbody>
+</table></div>
+<p>The browser displayed a frame-rate warning before reference selection and a playback-speed warning after verification. The workflow still allowed the export: this is a warning and disclosure, not an automatic correction or a block. The output decoded, but it was approximately 19.8% shorter than expected because the 24 fps source was rebuilt at 30 fps. A clean decode does not prove correct timing.</p>
+<p><strong>Scope:</strong> this is one controlled synthetic browser test on the live Unspool site. It does not establish that every reference mismatch will be warned about or that a 30 fps donor is suitable for a 24 fps source. H.264 bitstreams without usable VUI timing information can limit what the tool can infer from the damaged stream alone. Always compare the exported duration and playback speed with the original recording.</p>
 
 <h2>What to compare when a repaired video is wrong</h2>
 <ol>
@@ -695,7 +711,7 @@ PAGES: dict[str, dict] = {
 <p>Read <a href="/guides/reference-video-for-repair/">how to choose a matching reference video</a> before selecting a donor. A reference recording contributes structural information; it cannot restore video bytes that are absent from the damaged file.</p>
 
 <h2>What Unspool's checks can and cannot prove</h2>
-<p>Unspool can inspect supported MP4/MOV structures, attempt an applicable recovery path and independently parse and sample-decode parts of an output in browsers that support the relevant codecs. Sampled WebCodecs frames are useful checks, but they are not a full-file decode. A successful export or a small number of decoded frames does not prove that the complete clip has the right duration, every frame is intact or every audio and metadata track is present.</p>
+<p>Unspool can inspect supported MP4/MOV structures, attempt an applicable recovery path and independently parse and sample-decode parts of an output in browsers that support the relevant codecs. Sampled WebCodecs frames are useful checks, but they are not a full-file decode. A successful export or a small number of decoded frames does not prove that the complete clip has the right duration, every frame is intact or every audio and metadata track is present. In particular, an MP4 can decode without errors while still playing too fast because its reconstructed frame timing is wrong.</p>
 <p>When a result looks wrong, stop before deleting the source. Compare the output with the original and keep both files. The <a href="/compatibility/">compatibility page</a> lists tested formats and limitations, while the <a href="/recovery-evidence/">recovery evidence page</a> explains the difference between a controlled test, sampled verification and a complete playback check. You can also use the <a href="/mp4-mov-checker/">MP4/MOV checker</a> to inspect the original copy before another recovery attempt, but do not treat a structural diagnosis as a guarantee of output quality.</p>
 
 <div class="cta-band"><div><h2>Check the source before another repair attempt</h2><p>Keep an untouched copy and read the diagnosis and reference requirements carefully.</p></div><a class="btn" href="/mp4-mov-checker/">Open the MP4/MOV checker</a></div>
@@ -705,6 +721,8 @@ PAGES: dict[str, dict] = {
   <details><summary>Why does my repaired video play too fast?</summary><p>The recovered timing may not match the source recording. A reference clip recorded at a different frame rate can influence the reconstructed timing, but the cause can also be a player or codec issue. Compare the reported frame rate and total duration before attempting another repair.</p></details>
   <details><summary>Why does a repaired video show green blocks?</summary><p>Green blocks or broken frames can indicate that picture samples are being interpreted with unsuitable codec settings, that the media data is damaged, or that the player cannot decode the stream correctly. Test the output in a compatible player and inspect several points in the clip.</p></details>
   <details><summary>Does “Compatible” mean a reference video is guaranteed to work?</summary><p>No. Treat a candidate status as preliminary matching information. It is not a full playback test of the recovered file and does not prove that every frame, timestamp, dimension or track is correct.</p></details>
+  <details><summary>Why can a repaired MP4 play too fast even when it has no decode errors?</summary><p>Successful decoding only shows that the decoder can read the exported stream. It does not prove that the presentation timing matches the original recording. In one controlled synthetic browser test, a 24 fps source paired with a 30 fps reference exported at 30 fps and lasted 4.010667 seconds instead of 5.000 seconds.</p></details>
+  <details><summary>Can a reference say “Compatible” but still produce a broken repaired video?</summary><p>Yes. Compatibility is preliminary matching information, not a guarantee of matching frame rate, output resolution, complete frames, sound or metadata. Check the exported file independently before relying on it.</p></details>
   <details><summary>Can Unspool recreate the missing duration or damaged frames?</summary><p>No recovery method can recreate picture or sound bytes that were never written or have been overwritten. A repair can only use media data that remains and can be interpreted.</p></details>
 </div>
 """,
@@ -712,7 +730,7 @@ PAGES: dict[str, dict] = {
 
     "/guides/video-file-full-of-zeros/": {
         "title": "Video Has the Right Size but Won't Play? Check for Zeros",
-        "description": "A video file can look full size yet contain only zero bytes. Learn how to check safely, distinguish empty data from MP4 index damage and protect the source.",
+        "description": "Video file has the right size but will not play? Check whether an MP4 or MOV copy is entirely zero-filled, distinguish it from partial damage and protect the source SD card.",
         "h1": "When a full-size video file holds no video",
         "lead": "A video copied from a camera or memory card can have a plausible file size and still contain no usable picture or sound data. Check what is actually stored before trying to rebuild an MP4 or MOV container.",
         "type": "article",
@@ -763,6 +781,14 @@ else:
 <p><strong>What the current test establishes:</strong> the shipped WebAssembly test run correctly refused empty and all-zero inputs. That is a diagnosis-only result for those exact simple cases. It does not establish that partly zeroed recordings, damaged middle fragments or invalid sample tables will always be detected.</p>
 <p>In the automated Chromium check, a non-empty 1 MiB all-zero file was refused with this diagnosis: <q>Unsupported: all-zero-video.mp4 holds only zero bytes where the recording should be. The data is not in this file.</q> No recovered output was created. This confirms the complete all-zero test case only; it does not establish that partly zeroed recordings will be detected.</p>
 
+<h2>Live browser checks for full-size and small all-zero files</h2>
+<p>The live Unspool checker was tested in Chromium with two deterministic all-zero inputs: a <strong>4,863,105-byte file</strong> matching the size of a normal synthetic video fixture, and a <strong>1 MiB (1,048,576-byte) file</strong>. Both were refused during diagnosis, the repair control stayed disabled and no repaired output was exported. The diagnosis explained that the file held only zero bytes where the recording should be and that the data was not in that copy.</p>
+<p>These tests support one narrow conclusion: the browser workflow recognises a completely zero-filled file at these two tested sizes. They do not show that a partly overwritten SD card recording, a file with only its header overwritten, or damaged sample tables will be recognised or repaired. No naturally corrupted SD card was used in these tests.</p>
+
+<h2>SD card video has the right file size but will not play</h2>
+<p>If a video copied from an SD card has a normal-looking size but will not open, do not assume the card or recording is recoverable just because the file is large. Check a preserved copy first. If the entire copy is zero-filled, try to locate the original on the card or another backup rather than repeatedly running MP4 repair. If the file contains non-zero data, that alone does not prove that its header, sample index or encoded frames are valid.</p>
+<p>When the source card is still readable, stop recording to it and avoid formatting it. Compare the copied file with the original, try a known-good card reader or cable for a fresh copy, and preserve both versions. If the card disconnects or reports read errors, stop repeated attempts and prioritise protecting the source. A file-size match is not an integrity check.</p>
+
 <h2>What if the file contains only zeros?</h2>
 <p>Do not keep renaming the file or repeatedly running container-repair tools against the same copy. A missing-index repair needs surviving encoded media samples and enough information to describe them. If the full file is zero-filled, those samples are not present in that copy.</p>
 <ol>
@@ -789,6 +815,8 @@ else:
   <details><summary>Why is my video file 2 GB if it contains only zeros?</summary><p>The file system can report a length independently of whether the bytes form a valid recording. File size alone is not a content or integrity check.</p></details>
   <details><summary>Does finding non-zero bytes mean the video is healthy?</summary><p>No. A file may contain non-zero bytes and still have a damaged header, overwritten media regions, invalid sample tables or an unsupported codec. The chunked check only detects a completely zero-filled file.</p></details>
   <details><summary>Can a partially zeroed MP4 still be recovered?</summary><p>Possibly, but it depends on which regions are damaged and which samples remain. A partial-zero file is not the same as a file that is zero-filled throughout; preserve it and assess a separate copy.</p></details>
+  <details><summary>Why does my video file have the right size but will not play?</summary><p>File size records the reported byte length, not whether those bytes contain a valid MP4/MOV structure or encoded frames. A complete all-zero copy can have a plausible size and still contain no video data.</p></details>
+  <details><summary>Why will a video copied from my SD card not play?</summary><p>The copy may be incomplete, zero-filled, structurally damaged or encoded in a format your player does not support. Preserve the card, compare another copy and inspect the file contents before attempting a repair.</p></details>
 </div>
 """,
     },

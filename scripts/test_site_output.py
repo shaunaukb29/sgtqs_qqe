@@ -181,13 +181,17 @@ def main() -> int:
     wrong_output_text = unescape(re.sub(r"<[^>]+>", " ", wrong_output_html))
     assert "27.7 seconds" in wrong_output_text and "34.6 seconds" in wrong_output_text, "Wrong-speed evidence figures missing."
     assert "77 lines of decoder errors" in wrong_output_text, "Mismatched-resolution evidence missing."
-    assert "Node test harness" in wrong_output_text and "not a completed browser-interface test" in wrong_output_text, "U1 test limitation must remain explicit."
+    assert "Node test harness" in wrong_output_text and "not completed browser-interface tests" in wrong_output_text, "Earlier U1 harness limitations must remain explicit."
+    for phrase in ("4.010667 seconds", "5.000 seconds", "120 of 120 frames", "24 fps source", "30 fps rather than the source 24 fps", "controlled synthetic browser test", "not an automatic correction or a block"):
+        assert phrase.lower() in wrong_output_text.lower(), f"Live browser timing evidence missing or overclaimed: {phrase}"
     zeros_html = document_path("/guides/video-file-full-of-zeros/").read_text(encoding="utf-8")
     zeros_text = unescape(re.sub(r"<[^>]+>", " ", zeros_html)).lower()
     assert "every byte is zero" in zeros_text and "partially overwritten" in zeros_text, "All-zero and partial-zero cases must remain distinct."
     assert "1 mib all-zero file" in zeros_text, "Browser test fixture size and scope must be documented."
     assert "holds only zero bytes where the recording should be" in zeros_text, "Actual all-zero browser diagnosis must be documented."
     assert "the data is not in this file." in zeros_text, "Actual all-zero browser diagnosis must be preserved."
+    for phrase in ("4,863,105-byte file", "1 mib (1,048,576-byte) file", "repair control stayed disabled", "no naturally corrupted sd card", "file has the right size but will not play"):
+        assert phrase.lower() in zeros_text, f"Live all-zero evidence or scope missing: {phrase}"
 
 
     evidence_title = "".join(page_audits["/recovery-evidence/"].title_parts)
@@ -254,6 +258,7 @@ def main() -> int:
     assert 'href="/guides/video-file-full-of-zeros/"' in interrupted_guide_text
     assert 'href="/guides/video-file-full-of-zeros/"' in checker_page_text
     assert 'href="/mp4-mov-checker/"' in zeros_html
+    assert 'href="/guides/video-file-full-of-zeros/"' in homepage_text, "Homepage must expose the full-size/all-zero long-tail guide."
 
     guides_html = document_path("/guides/").read_text(encoding="utf-8")
     for required_guide in (
